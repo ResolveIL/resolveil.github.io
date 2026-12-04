@@ -88,20 +88,13 @@ button.th{display:block;width:100%;border:0;padding:0;margin:0;cursor:pointer;fo
 .tag{align-self:flex-start;font-size:13px;font-weight:700;color:var(--acc);border:1px solid var(--acc);padding:2px 10px;border-radius:999px}
 .card .btns .btn{flex:1 1 140px;min-height:44px;padding:0 14px;font-size:15px}
 .empty{border:1.5px dashed var(--line);background:none}
-.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.post{aspect-ratio:4/5;border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none}
-.post h3{font-size:22px;color:#812D40}
-.post small{font-size:13px}
-.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.sw i{aspect-ratio:1;display:block;border:1px solid rgba(0,0,0,.08)}
-.post.light{background:#E8DDC7;color:#2A2321}.post.light small{color:#5E524C}
-.post.dark{background:#16171B;color:#EDE4D3}.post.dark h3{color:#D4A24C}.post.dark small{color:#B9AE9C}
-.num{font:900 64px/1 "Frank Ruhl Libre",serif;color:#812D40;align-self:flex-end;direction:ltr}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,326px),1fr));gap:20px;align-items:start}
+.posts .instagram-media{margin:0!important;min-width:0!important;width:100%!important}
+.posts blockquote a{display:block;padding:24px;color:var(--acc);font-weight:700}
 footer{background:#812D40;color:#F3ECDD}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px}
 footer a{color:#F3ECDD}
-@media(max-width:820px){.posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.photo{width:min(86%,340px)}.gal{columns:2 140px;column-gap:10px}.gal button{margin-bottom:10px}nav{width:100%;order:3}nav a{flex:1 1 auto;justify-content:center;padding:10px 8px;font-size:15px}.posts{gap:10px}.post{padding:12px}.post h3{font-size:17px}.num{font-size:44px}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.photo{width:min(86%,340px)}.gal{columns:2 140px;column-gap:10px}.gal button{margin-bottom:10px}nav{width:100%;order:3}nav a{flex:1 1 auto;justify-content:center;padding:10px 8px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.th img{transition:none}}
 :root[dir=rtl] .tx h3{text-align:right!important}
 </style>
@@ -183,7 +176,6 @@ he:{dir:'rtl',navH:'הייליטס',navS:'שירותים ומחירים',navN:'�
   {t:'הכנת רילס ועריכת וידאו',d:'יש לכם הרבה חומר גלם ולא יודעים מאיפה להתחיל? אנחנו מכינים את החומר, אתם ממשיכים את היצירה.',i:['חיתוך קטעים והסרת חלקים מיותרים','סידור וארגון חומרי הגלם','בחירת קטעים מתאימים','הכנת הסרטונים להמשך עריכה','עריכה'],p:'70 ₪',pn:'לשעה'},
   {t:'שיפור תמונות עם AI',d:'תוצאה טבעית: אתם נשארים אתם, רק במיטבכם.',i:['תאורה','חדות','ריטוש עור','הגדלת רזולוציה'],p:'החל מ־30 ₪',pn:'לתמונה',x:'חבילה: 5 תמונות ב־120 ₪'},
   {t:'הפקת אירועים ולוגיסטיקה',d:'פתרונות לוגיסטיים להפקות ואירועים מורכבים, מקצה לקצה.',i:['תכנון','ספקים ומיקום','ניהול ביום האירוע'],p:'',pn:'פרטים בקרוב',soon:1}],
- posts:[['מדי הר','פלטת הצבעים של נובמבר'],['ISO','סדרת Resolveil · פרק 02'],['אור חורף','פלטת הצבעים של דצמבר']],
  vids:[['קאבר · Infinity','קאבר לשיר של טיילור סוויפט: צילמנו את כל הלהקה והפקנו את הגרסה האקוסטית.'],['אירוע · הנצפה ביותר','צילמנו את הכנס: הקוספליי, הקהל והאנרגיה של הרחבה.'],['שיר מקורי','הפקה מלאה: אחראים על הארט דיירקשן ועיצוב הסט.'],['שיר מקורי','בחסותנו: לקחנו חלק בצילום ובהפקה, ליווינו את העריכה וביצענו את תיקון הצבע.']]},
 en:{dir:'ltr',navH:'Highlights',navS:'Services & prices',navN:'New on social',lead:'We turn moments, ideas and people into reality.',intro:'Photography that reveals the story behind every person, and productions that take care of everything around it: from the idea and the location to the final image.',book:'Book a session by message',toServices:'Services & prices',cap:'From the Resolveil studio',heroAlt:'Studio photo: model in a red sequined jacket on a stool, with lights and a reflector',hlNote:'Videos we helped create, and our portfolio.',portfolio:'Portfolio',payNote:'Payment links coming soon. Meanwhile, send us a message and we will get back to you.',igBtn:'See our Instagram',landing:'Highlights page',more:'More from us:',watch:'Watch on YouTube',play:'Play video',pay:'Payment coming soon',details:'Details by message',soon:'Coming soon',addT:'Extras at an additional cost',addD:'Styling consultation · Makeup · Hair styling · Clothing and item shopping. Not included in the price. Send us a message for details.',zoom:'Enlarge photo',photoAlt:'Photo from the Resolveil portfolio',close:'Close',
  services:[
@@ -194,7 +186,6 @@ en:{dir:'ltr',navH:'Highlights',navS:'Services & prices',navN:'New on social',le
   {t:'Reel prep & video editing',d:'Lots of raw footage and no idea where to start? We prepare the material, you keep creating.',i:['Cutting clips and removing extra parts','Sorting and organizing raw footage','Picking the right clips','Preparing videos for further editing','Editing'],p:'₪70',pn:'per hour'},
   {t:'AI photo enhancement',d:'A natural result: you stay you, just at your best.',i:['Lighting','Sharpness','Skin retouch','Higher resolution'],p:'From ₪30',pn:'per photo',x:'Package: 5 photos for ₪120'},
   {t:'Event production & logistics',d:'Logistics solutions for complex productions and events, end to end.',i:['Planning','Vendors and venue','Day-of management'],p:'',pn:'Details coming soon',soon:1}],
- posts:[['Medi Har','November color palette'],['ISO','Resolveil series · Episode 02'],['Or Horef','December color palette']],
  vids:[['Cover · Infinity','A Taylor Swift cover. We filmed the whole band and produced the acoustic version.'],['Event · Most watched','We filmed the convention: the cosplay, the crowd and the energy of the floor.'],['Original song','Full production: we handled the art direction and set design.'],['Original song','Under our wing: we were part of the shoot and production, guided the editing and did the color correction.']]},
 es:{dir:'ltr',navH:'Destacados',navS:'Servicios y precios',navN:'Lo nuevo en redes',lead:'Convertimos momentos, ideas y personas en realidad.',intro:'Fotografía que revela la historia detrás de cada persona, y producciones que resuelven todo lo demás: desde la idea y la locación hasta la última foto.',book:'Agenda tu sesión por mensaje',toServices:'Servicios y precios',cap:'Desde el estudio de Resolveil',heroAlt:'Foto de estudio: modelo con saco rojo de lentejuelas en un banco, con luces y reflector',hlNote:'Videos que ayudamos a crear y nuestro portafolio.',portfolio:'Portafolio',payNote:'Los links de pago llegan pronto. Mientras, mándanos un mensaje y te respondemos.',igBtn:'Ver nuestro Instagram',landing:'Página de destacados',more:'Más de nosotros:',watch:'Ver en YouTube',play:'Reproducir video',pay:'Pago próximamente',details:'Detalles por mensaje',soon:'Próximamente',addT:'Extras con costo adicional',addD:'Asesoría y styling · Maquillaje · Peinado · Ropa y compra de artículos. No están incluidos en el precio. Mándanos un mensaje para más detalles.',zoom:'Ampliar foto',photoAlt:'Foto del portafolio de Resolveil',close:'Cerrar',
  services:[
@@ -205,7 +196,6 @@ es:{dir:'ltr',navH:'Destacados',navS:'Servicios y precios',navN:'Lo nuevo en red
   {t:'Preparación de reels y edición de video',d:'¿Tienes mucho material y no sabes por dónde empezar? Nosotros preparamos el material, tú sigues creando.',i:['Corte de clips y de partes que sobran','Orden y organización del material','Selección de los mejores clips','Preparación de videos para seguir editando','Edición'],p:'₪70',pn:'por hora'},
   {t:'Mejora de fotos con IA',d:'Resultado natural: sigues siendo tú, en tu mejor versión.',i:['Iluminación','Nitidez','Retoque de piel','Más resolución'],p:'Desde ₪30',pn:'por foto',x:'Paquete: 5 fotos por ₪120'},
   {t:'Producción de eventos y logística',d:'Soluciones logísticas para producciones y eventos complejos, de principio a fin.',i:['Planeación','Proveedores y lugar','Coordinación el día del evento'],p:'',pn:'Detalles próximamente',soon:1}],
- posts:[['Medi Har','Paleta de colores de noviembre'],['ISO','Serie Resolveil · Episodio 02'],['Or Horef','Paleta de colores de diciembre']],
  vids:[['Cover · Infinity','Cover de Taylor Swift. Grabamos a toda la banda y produjimos la versión acústica.'],['Evento · El más visto','Grabamos la convención: el cosplay, la gente y la energía del lugar.'],['Canción original','Producción completa: nos encargamos de la dirección de arte y la escenografía.'],['Canción original','Bajo nuestra ala: participamos en la grabación y la producción, asesoramos la edición e hicimos la corrección de color.']]}
 };
 const VID=[
@@ -213,10 +203,7 @@ const VID=[
  {u:'https://youtu.be/B798dEaEuqs',img:'v4',t:'La Mole Comic-Con 2012'},
  {u:'https://www.youtube.com/watch?v=eQFS3XJ5DFQ',img:'v3',t:'Co Catan'},
  {u:'https://www.youtube.com/watch?v=UZnua8dMTwg',img:'v2',t:'See the Light'}];
-const POST=[
- {k:'light',sw:['#812D40','#65704C','#B86C4B','#D6A849','#E8DDC7','#477987']},
- {k:'light',num:1},
- {k:'dark',sw:['#D4A24C','#1F3A5F','#8FAFC4','#EFE6D2','#812D40','#5C4A36']}];
+const IG=['DdNlZlHsEzi','Dbq3aFEMeG2','DaxCicEsZcp'];
 const GAL=['p01','p02','p03','p04','p05','p06','p07','p08','p09','p10','p11','p12','p13','p14','p15','p16'];
 const $=id=>document.getElementById(id);
 function pick(){
@@ -254,7 +241,6 @@ function render(){
   $('heroImg').alt=t.heroAlt;$('lbx').setAttribute('aria-label',t.close);$('lb').setAttribute('aria-label',t.zoom);
   $('toLanding').href=LANDING+(LANDING.startsWith('http')?'':'?lang='+L);
   $('services').innerHTML=t.services.map(s=>`<article class="card">${s.soon?`<span class="tag">${t.soon}</span>`:''}<h3>${s.t}</h3><p>${s.d}</p><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul>${s.x?`<span class="tag">${s.x}</span>`:''}<div class="price">${s.p?`<b>${s.p}</b>`:''}<span>${s.pn}</span></div><div class="btns">${s.soon?'':`<span class="btn main" role="link" aria-disabled="true">${t.pay}</span>`}<a class="btn ghost" href="https://ig.me/m/resolveil">${t.details}</a></div></article>`).join('')+`<aside class="card empty"><h3>${t.addT}</h3><p>${t.addD}</p></aside>`;
-  $('posts').innerHTML=POST.map((p,i)=>`<a class="post ${p.k}" href="https://www.instagram.com/resolveil/"><div><h3>${t.posts[i][0]}</h3><small>${t.posts[i][1]}</small></div>${p.sw?`<div class="sw">${p.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div>`:'<span class="num">02.</span>'}</a>`).join('');
   vidText();
   $('gal').innerHTML=GAL.map((g,i)=>`<button type="button" data-i="${g}" aria-label="${t.zoom} ${i+1}"><img src="img/${g}.jpg" alt="${t.photoAlt}, ${i+1}" loading="lazy"></button>`).join('');
 }
@@ -266,10 +252,17 @@ $('lbx').addEventListener('click',close);
 lb.addEventListener('click',e=>{if(e.target===lb)close();});
 addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 const views=['highlights','services','new'];
+$('posts').innerHTML=IG.map(id=>`<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/${id}/" data-instgrm-version="14"><a href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener">Instagram @resolveil</a></blockquote>`).join('');
+let igLoaded=false;
+function loadIG(){
+  if(igLoaded)return;igLoaded=true;
+  const sc=document.createElement('script');sc.async=true;sc.src='https://www.instagram.com/embed.js';document.body.appendChild(sc);
+}
 function show(){
   const h=location.hash.slice(1);const v=views.includes(h)?h:'highlights';
   views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   if(v!=='highlights'&&box.querySelector('iframe')){buildVids();vidText();}
+  if(v==='new')loadIG();
   document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 }
 render();addEventListener('hashchange',show);show();
