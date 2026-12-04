@@ -31,7 +31,7 @@ nav a[aria-current=page]{background:var(--accbg);color:#F3ECDD}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{min-width:44px;min-height:40px;border:0;background:none;color:var(--soft);font:700 14px "Assistant",sans-serif;cursor:pointer;padding:0 10px}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-nav a:focus-visible,.btn:focus-visible,.lang button:focus-visible,.vid:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav a:focus-visible,.btn:focus-visible,.lang button:focus-visible,.th:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(44px,7vw,84px);font-weight:900}
 .hero .lead{font:500 clamp(22px,2.6vw,30px)/1.25 "Frank Ruhl Libre",serif;margin:18px 0 10px}
@@ -59,6 +59,8 @@ nav a:focus-visible,.btn:focus-visible,.lang button:focus-visible,.vid:focus-vis
 .vid:first-child .th{aspect-ratio:auto;min-height:320px}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .vid:first-child .th img{object-position:50% 0}
+button.th{display:block;width:100%;border:0;padding:0;margin:0;cursor:pointer;font:inherit;color:inherit}
+.th iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vid:hover .th img{transform:scale(1.03)}
 .pl{position:absolute;inset-inline-start:16px;bottom:16px;width:52px;height:52px;border-radius:50%;background:#E8DDC7;display:grid;place-items:center}
 .vid:first-child .pl{top:16px;bottom:auto}
@@ -68,9 +70,9 @@ nav a:focus-visible,.btn:focus-visible,.lang button:focus-visible,.vid:focus-vis
 .k{font-size:13px;font-weight:700;color:var(--acc)}
 .tx h3{font-size:clamp(22px,2.4vw,28px)}.vid:first-child .tx h3{font-size:clamp(32px,4.4vw,52px)}
 .tx p{margin:0;color:var(--soft);font-size:15px}
-.go{margin-top:auto;padding-top:10px;font-weight:700;font-size:15px;color:var(--acc)}
+.go{align-self:flex-start;margin-top:auto;padding-top:10px;font-weight:700;font-size:15px;color:var(--acc)}
 @media(max-width:900px){.vids{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.vids{grid-template-columns:minmax(0,1fr)}.vid:first-child{grid-template-columns:minmax(0,1fr)}.vid:first-child .th{min-height:0;aspect-ratio:1/1}}
+@media(max-width:600px){.vids{grid-template-columns:minmax(0,1fr)}.vid:first-child{grid-template-columns:minmax(0,1fr)}.vid:first-child .th{min-height:0;aspect-ratio:1/1}.vid.on .th{aspect-ratio:16/9}}
 .view{display:none}.view.on{display:block}
 .sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px;border-bottom:2px solid var(--ink);padding-bottom:14px}
 .sec-h h2{font-size:clamp(32px,4.5vw,52px)}
@@ -172,7 +174,7 @@ footer a{color:#F3ECDD}
 {
 const LANDING='../';
 const T={
-he:{dir:'rtl',navH:'הייליטס',navS:'שירותים ומחירים',navN:'חדש ברשתות',lead:'הופכים רגעים, רעיונות ואנשים למציאות.',intro:'צילום שנועד לחשוף את הסיפור שמאחורי כל אדם, והפקות שפותרות את כל מה שמסביב: מהרעיון והמיקום ועד התמונה האחרונה.',book:'לתיאום סשן בהודעה',toServices:'לשירותים ולמחירים',cap:'מתוך הסטודיו של Resolveil',heroAlt:"צילום סטודיו: דוגמנית בז'קט אדום מנצנץ על כיסא, עם תאורה ורפלקטור",hlNote:'סרטונים שעזרנו ליצור, ותיק העבודות שלנו.',portfolio:'תיק עבודות',payNote:'קישורי התשלום יתווספו בקרוב. בינתיים שלחו הודעה ונחזור אליכם.',igBtn:'לפרופיל באינסטגרם',landing:'דף ההייליטס',more:'עוד מאיתנו:',watch:'צפו ביוטיוב',pay:'תשלום בקרוב',details:'לפרטים בהודעה',soon:'בקרוב',addT:'תוספות בתשלום נוסף',addD:'ייעוץ והתאמת סטיילינג · איפור · עיצוב שיער · בגדים ורכישת פריטים. אינם כלולים במחיר. שלחו לנו הודעה לפרטים.',zoom:'הגדלת תמונה',photoAlt:'צילום מתיק העבודות של Resolveil',close:'סגירה',
+he:{dir:'rtl',navH:'הייליטס',navS:'שירותים ומחירים',navN:'חדש ברשתות',lead:'הופכים רגעים, רעיונות ואנשים למציאות.',intro:'צילום שנועד לחשוף את הסיפור שמאחורי כל אדם, והפקות שפותרות את כל מה שמסביב: מהרעיון והמיקום ועד התמונה האחרונה.',book:'לתיאום סשן בהודעה',toServices:'לשירותים ולמחירים',cap:'מתוך הסטודיו של Resolveil',heroAlt:"צילום סטודיו: דוגמנית בז'קט אדום מנצנץ על כיסא, עם תאורה ורפלקטור",hlNote:'סרטונים שעזרנו ליצור, ותיק העבודות שלנו.',portfolio:'תיק עבודות',payNote:'קישורי התשלום יתווספו בקרוב. בינתיים שלחו הודעה ונחזור אליכם.',igBtn:'לפרופיל באינסטגרם',landing:'דף ההייליטס',more:'עוד מאיתנו:',watch:'צפו ביוטיוב',play:'הפעלת הסרטון',pay:'תשלום בקרוב',details:'לפרטים בהודעה',soon:'בקרוב',addT:'תוספות בתשלום נוסף',addD:'ייעוץ והתאמת סטיילינג · איפור · עיצוב שיער · בגדים ורכישת פריטים. אינם כלולים במחיר. שלחו לנו הודעה לפרטים.',zoom:'הגדלת תמונה',photoAlt:'צילום מתיק העבודות של Resolveil',close:'סגירה',
  services:[
   {t:'סשן צילום',d:'סשן אישי עם הכוונה מלאה. לא בטוחים מה בדיוק אתם רוצים? מגיעים, מנסים ומוצאים את זה יחד.',i:['שעה של צילום מקצועי','הכוונה במהלך הצילומים','בחירת התמונות שאהבתם'],x:'עריכה לפי בחירה: החל מ־30 ₪ לתמונה',p:'75 ₪',pn:'לשעה, ללא הפקה מוקדמת'},
   {t:'ניתוח תדמית אישית',d:'רוצים להתחיל לבנות נוכחות ברשת? עוזרים לכם להציג את עצמכם בצורה מחמיאה, מקצועית ועקבית.',i:['ניתוח המראה והנוכחות האישית','ניתוח פרופיל ופלטפורמות חברתיות','התאמת צבעים וסגנון אישי','המלצות לצילום וליצירת תוכן','הכוונה לגבי לבוש וסטייל','בניית כיוון ויזואלי אישי'],p:'600 ₪',pn:'תוכנית אישית לשנה'},
@@ -183,7 +185,7 @@ he:{dir:'rtl',navH:'הייליטס',navS:'שירותים ומחירים',navN:'�
   {t:'הפקת אירועים ולוגיסטיקה',d:'פתרונות לוגיסטיים להפקות ואירועים מורכבים, מקצה לקצה.',i:['תכנון','ספקים ומיקום','ניהול ביום האירוע'],p:'',pn:'פרטים בקרוב',soon:1}],
  posts:[['מדי הר','פלטת הצבעים של נובמבר'],['ISO','סדרת Resolveil · פרק 02'],['אור חורף','פלטת הצבעים של דצמבר']],
  vids:[['קאבר · Infinity','קאבר לשיר של טיילור סוויפט: צילמנו את כל הלהקה והפקנו את הגרסה האקוסטית.'],['אירוע · הנצפה ביותר','צילמנו את הכנס: הקוספליי, הקהל והאנרגיה של הרחבה.'],['שיר מקורי','הפקה מלאה: אחראים על הארט דיירקשן ועיצוב הסט.'],['שיר מקורי','בחסותנו: לקחנו חלק בצילום ובהפקה, ליווינו את העריכה וביצענו את תיקון הצבע.']]},
-en:{dir:'ltr',navH:'Highlights',navS:'Services & prices',navN:'New on social',lead:'We turn moments, ideas and people into reality.',intro:'Photography that reveals the story behind every person, and productions that take care of everything around it: from the idea and the location to the final image.',book:'Book a session by message',toServices:'Services & prices',cap:'From the Resolveil studio',heroAlt:'Studio photo: model in a red sequined jacket on a stool, with lights and a reflector',hlNote:'Videos we helped create, and our portfolio.',portfolio:'Portfolio',payNote:'Payment links coming soon. Meanwhile, send us a message and we will get back to you.',igBtn:'See our Instagram',landing:'Highlights page',more:'More from us:',watch:'Watch on YouTube',pay:'Payment coming soon',details:'Details by message',soon:'Coming soon',addT:'Extras at an additional cost',addD:'Styling consultation · Makeup · Hair styling · Clothing and item shopping. Not included in the price. Send us a message for details.',zoom:'Enlarge photo',photoAlt:'Photo from the Resolveil portfolio',close:'Close',
+en:{dir:'ltr',navH:'Highlights',navS:'Services & prices',navN:'New on social',lead:'We turn moments, ideas and people into reality.',intro:'Photography that reveals the story behind every person, and productions that take care of everything around it: from the idea and the location to the final image.',book:'Book a session by message',toServices:'Services & prices',cap:'From the Resolveil studio',heroAlt:'Studio photo: model in a red sequined jacket on a stool, with lights and a reflector',hlNote:'Videos we helped create, and our portfolio.',portfolio:'Portfolio',payNote:'Payment links coming soon. Meanwhile, send us a message and we will get back to you.',igBtn:'See our Instagram',landing:'Highlights page',more:'More from us:',watch:'Watch on YouTube',play:'Play video',pay:'Payment coming soon',details:'Details by message',soon:'Coming soon',addT:'Extras at an additional cost',addD:'Styling consultation · Makeup · Hair styling · Clothing and item shopping. Not included in the price. Send us a message for details.',zoom:'Enlarge photo',photoAlt:'Photo from the Resolveil portfolio',close:'Close',
  services:[
   {t:'Photo session',d:'A personal session with full direction. Not sure exactly what you want? Come in, try things out and find it together.',i:['One hour of professional shooting','Direction throughout the shoot','Pick the photos you love'],x:'Editing of your picks: from ₪30 per photo',p:'₪75',pn:'per hour, no pre-production'},
   {t:'Personal image analysis',d:'Want to start building your online presence? We help you present yourself in a flattering, professional and consistent way.',i:['Analysis of your look and personal presence','Profile and social media analysis','Color and personal style matching','Recommendations for photos and content','Guidance on clothing and style','Building your personal visual direction'],p:'₪600',pn:'Personal plan for the year'},
@@ -194,7 +196,7 @@ en:{dir:'ltr',navH:'Highlights',navS:'Services & prices',navN:'New on social',le
   {t:'Event production & logistics',d:'Logistics solutions for complex productions and events, end to end.',i:['Planning','Vendors and venue','Day-of management'],p:'',pn:'Details coming soon',soon:1}],
  posts:[['Medi Har','November color palette'],['ISO','Resolveil series · Episode 02'],['Or Horef','December color palette']],
  vids:[['Cover · Infinity','A Taylor Swift cover. We filmed the whole band and produced the acoustic version.'],['Event · Most watched','We filmed the convention: the cosplay, the crowd and the energy of the floor.'],['Original song','Full production: we handled the art direction and set design.'],['Original song','Under our wing: we were part of the shoot and production, guided the editing and did the color correction.']]},
-es:{dir:'ltr',navH:'Destacados',navS:'Servicios y precios',navN:'Lo nuevo en redes',lead:'Convertimos momentos, ideas y personas en realidad.',intro:'Fotografía que revela la historia detrás de cada persona, y producciones que resuelven todo lo demás: desde la idea y la locación hasta la última foto.',book:'Agenda tu sesión por mensaje',toServices:'Servicios y precios',cap:'Desde el estudio de Resolveil',heroAlt:'Foto de estudio: modelo con saco rojo de lentejuelas en un banco, con luces y reflector',hlNote:'Videos que ayudamos a crear y nuestro portafolio.',portfolio:'Portafolio',payNote:'Los links de pago llegan pronto. Mientras, mándanos un mensaje y te respondemos.',igBtn:'Ver nuestro Instagram',landing:'Página de destacados',more:'Más de nosotros:',watch:'Ver en YouTube',pay:'Pago próximamente',details:'Detalles por mensaje',soon:'Próximamente',addT:'Extras con costo adicional',addD:'Asesoría y styling · Maquillaje · Peinado · Ropa y compra de artículos. No están incluidos en el precio. Mándanos un mensaje para más detalles.',zoom:'Ampliar foto',photoAlt:'Foto del portafolio de Resolveil',close:'Cerrar',
+es:{dir:'ltr',navH:'Destacados',navS:'Servicios y precios',navN:'Lo nuevo en redes',lead:'Convertimos momentos, ideas y personas en realidad.',intro:'Fotografía que revela la historia detrás de cada persona, y producciones que resuelven todo lo demás: desde la idea y la locación hasta la última foto.',book:'Agenda tu sesión por mensaje',toServices:'Servicios y precios',cap:'Desde el estudio de Resolveil',heroAlt:'Foto de estudio: modelo con saco rojo de lentejuelas en un banco, con luces y reflector',hlNote:'Videos que ayudamos a crear y nuestro portafolio.',portfolio:'Portafolio',payNote:'Los links de pago llegan pronto. Mientras, mándanos un mensaje y te respondemos.',igBtn:'Ver nuestro Instagram',landing:'Página de destacados',more:'Más de nosotros:',watch:'Ver en YouTube',play:'Reproducir video',pay:'Pago próximamente',details:'Detalles por mensaje',soon:'Próximamente',addT:'Extras con costo adicional',addD:'Asesoría y styling · Maquillaje · Peinado · Ropa y compra de artículos. No están incluidos en el precio. Mándanos un mensaje para más detalles.',zoom:'Ampliar foto',photoAlt:'Foto del portafolio de Resolveil',close:'Cerrar',
  services:[
   {t:'Sesión de fotos',d:'Sesión personal con dirección completa. ¿No sabes bien qué quieres? Ven, probamos y lo encontramos juntos.',i:['Una hora de fotografía profesional','Dirección durante la sesión','Eliges las fotos que te encanten'],x:'Edición de las que elijas: desde ₪30 por foto',p:'₪75',pn:'por hora, sin preproducción'},
   {t:'Análisis de imagen personal',d:'¿Quieres empezar a construir tu presencia en redes? Te ayudamos a mostrarte de forma favorecedora, profesional y constante.',i:['Análisis de tu imagen y presencia personal','Análisis de perfil y redes sociales','Colores y estilo personal','Recomendaciones para fotos y contenido','Guía de vestuario y estilo','Dirección visual personal'],p:'₪600',pn:'Plan personal por un año'},
@@ -224,6 +226,25 @@ function pick(){
   const n=(navigator.language||'he').slice(0,2);return T[n]?n:(n==='iw'?'he':'he');
 }
 let L=pick();
+const box=$('vids');
+const yid=u=>(u.match(/(?:v=|youtu\.be\/)([\w-]{11})/)||[])[1];
+function buildVids(){
+  box.innerHTML=VID.map((v,i)=>`<div class="vid"><button type="button" class="th" data-i="${i}"><img src="img/${v.img}.jpg" alt="" loading="lazy"><span class="pl" aria-hidden="true"></span></button><div class="tx"><span class="k"></span><h3 dir="ltr" style="text-align:start">${v.t}</h3><p></p><a class="go" href="${v.u}" target="_blank" rel="noopener"></a></div></div>`).join('');
+}
+function vidText(){
+  const t=T[L];
+  [...box.children].forEach((c,i)=>{
+    c.querySelector('.k').textContent=t.vids[i][0];c.querySelector('.tx p').textContent=t.vids[i][1];c.querySelector('.go').textContent=t.watch;
+    const b=c.querySelector('button.th');if(b)b.setAttribute('aria-label',t.play+': '+VID[i].t);
+  });
+}
+box.addEventListener('click',e=>{
+  const b=e.target.closest('button.th');if(!b)return;
+  const v=VID[b.dataset.i],d=document.createElement('div');d.className='th';
+  d.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yid(v.u)}?autoplay=1&rel=0&playsinline=1" title="${v.t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  b.closest('.vid').classList.add('on');b.replaceWith(d);
+});
+buildVids();
 function render(){
   const t=T[L];
   document.documentElement.lang=L;document.documentElement.dir=t.dir;
@@ -234,7 +255,7 @@ function render(){
   $('toLanding').href=LANDING+(LANDING.startsWith('http')?'':'?lang='+L);
   $('services').innerHTML=t.services.map(s=>`<article class="card">${s.soon?`<span class="tag">${t.soon}</span>`:''}<h3>${s.t}</h3><p>${s.d}</p><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul>${s.x?`<span class="tag">${s.x}</span>`:''}<div class="price">${s.p?`<b>${s.p}</b>`:''}<span>${s.pn}</span></div><div class="btns">${s.soon?'':`<span class="btn main" role="link" aria-disabled="true">${t.pay}</span>`}<a class="btn ghost" href="https://ig.me/m/resolveil">${t.details}</a></div></article>`).join('')+`<aside class="card empty"><h3>${t.addT}</h3><p>${t.addD}</p></aside>`;
   $('posts').innerHTML=POST.map((p,i)=>`<a class="post ${p.k}" href="https://www.instagram.com/resolveil/"><div><h3>${t.posts[i][0]}</h3><small>${t.posts[i][1]}</small></div>${p.sw?`<div class="sw">${p.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div>`:'<span class="num">02.</span>'}</a>`).join('');
-  $('vids').innerHTML=VID.map((v,i)=>`<a class="vid" href="${v.u}"><div class="th"><img src="img/${v.img}.jpg" alt="${v.t}" loading="lazy"><span class="pl" aria-hidden="true"></span></div><div class="tx"><span class="k">${t.vids[i][0]}</span><h3 dir="ltr" style="text-align:start">${v.t}</h3><p>${t.vids[i][1]}</p><span class="go">${t.watch}</span></div></a>`).join('');
+  vidText();
   $('gal').innerHTML=GAL.map((g,i)=>`<button type="button" data-i="${g}" aria-label="${t.zoom} ${i+1}"><img src="img/${g}.jpg" alt="${t.photoAlt}, ${i+1}" loading="lazy"></button>`).join('');
 }
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.l;try{localStorage.setItem('rv-lang',L)}catch(e){}render();});
@@ -248,6 +269,7 @@ const views=['highlights','services','new'];
 function show(){
   const h=location.hash.slice(1);const v=views.includes(h)?h:'highlights';
   views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  if(v!=='highlights'&&box.querySelector('iframe')){buildVids();vidText();}
   document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 }
 render();addEventListener('hashchange',show);show();
