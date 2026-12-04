@@ -65,6 +65,11 @@ button.th{display:block;width:100%;border:0;padding:0;margin:0;cursor:pointer;fo
 .tx p{margin:0;color:var(--soft);font-size:16px}
 .go{align-self:flex-start;margin-top:auto;padding-top:14px;font:600 15px var(--hd);color:var(--ink)}
 .go span{border-bottom:2px solid var(--g)}
+.ig{margin-top:clamp(40px,6vw,72px)}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,326px),1fr));gap:18px;align-items:start}
+.posts .instagram-media{margin:0!important;min-width:0!important;width:100%!important}
+.posts blockquote a{display:block;padding:24px;color:var(--acc);font-weight:600}
+.sh .go{padding:0;margin:0;font-size:15px;color:var(--ink)}
 footer{background:var(--g);color:#F3ECDD}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
 footer a{color:#F3ECDD}
@@ -105,6 +110,10 @@ footer a{color:#F3ECDD}
   <div class="wrap">
     <div class="sh"><h2 data-t="watchT"></h2><p data-t="watchP"></p></div>
     <div class="vids" id="vids"></div>
+    <section class="ig" aria-labelledby="igT">
+      <div class="sh"><h2 id="igT" data-t="igT"></h2><a class="go" href="https://www.instagram.com/resolveil/" target="_blank" rel="noopener"><span data-t="igBtn"></span></a></div>
+      <div class="posts" id="posts"></div>
+    </section>
   </div>
 </main>
 
@@ -119,11 +128,11 @@ footer a{color:#F3ECDD}
 {
 const MAIN='resolveil/';
 const T={
-en:{dir:'ltr',hl:'highlights',bio:'Photographer and musician who has dedicated 13 years of his life to the fine arts, and to helping other people capture themselves and their feelings.',book:'Book us for your night',services:'See services & prices',note:'Message us on Instagram: @resolveil',watchT:'Watch the work',watchP:'Videos we shot, recorded and produced.',watch:'Watch on YouTube',play:'Play video',
+en:{dir:'ltr',hl:'highlights',bio:'Photographer and musician who has dedicated 13 years of his life to the fine arts, and to helping other people capture themselves and their feelings.',book:'Book us for your night',services:'See services & prices',note:'Message us on Instagram: @resolveil',watchT:'Watch the work',watchP:'Videos we shot, recorded and produced.',watch:'Watch on YouTube',play:'Play video',igT:'On Instagram',igBtn:'Follow @resolveil',
  v:[['Cover · Infinity','A Taylor Swift cover. We filmed the whole band and produced the acoustic version.'],['Event · Most watched','We filmed the convention: the cosplay, the crowd and the energy of the floor.'],['Original song','Full production: we handled the art direction and set design.'],['Original song','Under our wing: we were part of the shoot and production, guided the editing and did the color correction.']]},
-es:{dir:'ltr',hl:'destacados',bio:'Fotógrafo y músico que ha dedicado 13 años de su vida a las bellas artes y a ayudar a otras personas a capturarse a sí mismas y a sus sentimientos.',book:'Contrátanos para tu noche',services:'Ver servicios y precios',note:'Escríbenos por Instagram: @resolveil',watchT:'Mira el trabajo',watchP:'Videos que grabamos y produjimos.',watch:'Ver en YouTube',play:'Reproducir video',
+es:{dir:'ltr',hl:'destacados',bio:'Fotógrafo y músico que ha dedicado 13 años de su vida a las bellas artes y a ayudar a otras personas a capturarse a sí mismas y a sus sentimientos.',book:'Contrátanos para tu noche',services:'Ver servicios y precios',note:'Escríbenos por Instagram: @resolveil',watchT:'Mira el trabajo',watchP:'Videos que grabamos y produjimos.',watch:'Ver en YouTube',play:'Reproducir video',igT:'En Instagram',igBtn:'Síguenos en @resolveil',
  v:[['Cover · Infinity','Cover de Taylor Swift. Grabamos a toda la banda y produjimos la versión acústica.'],['Evento · El más visto','Grabamos la convención: el cosplay, la gente y la energía del lugar.'],['Canción original','Producción completa: nos encargamos de la dirección de arte y la escenografía.'],['Canción original','Bajo nuestra ala: participamos en la grabación y la producción, asesoramos la edición e hicimos la corrección de color.']]},
-he:{dir:'rtl',hl:'הייליטס',bio:'צלם ומוזיקאי שהקדיש 13 שנים מחייו לאמנויות היפות, ולעזור לאנשים אחרים לתעד את עצמם ואת הרגשות שלהם.',book:'הזמינו אותנו לערב שלכם',services:'לשירותים ולמחירים',note:'שלחו לנו הודעה באינסטגרם: @resolveil',watchT:'צפו בעבודות',watchP:'סרטונים שצילמנו והפקנו.',watch:'צפו ביוטיוב',play:'הפעלת הסרטון',
+he:{dir:'rtl',hl:'הייליטס',bio:'צלם ומוזיקאי שהקדיש 13 שנים מחייו לאמנויות היפות, ולעזור לאנשים אחרים לתעד את עצמם ואת הרגשות שלהם.',book:'הזמינו אותנו לערב שלכם',services:'לשירותים ולמחירים',note:'שלחו לנו הודעה באינסטגרם: @resolveil',watchT:'צפו בעבודות',watchP:'סרטונים שצילמנו והפקנו.',watch:'צפו ביוטיוב',play:'הפעלת הסרטון',igT:'באינסטגרם',igBtn:'עקבו אחרי @resolveil',
  v:[['קאבר · Infinity','קאבר לשיר של טיילור סוויפט: צילמנו את כל הלהקה והפקנו את הגרסה האקוסטית.'],['אירוע · הנצפה ביותר','צילמנו את הכנס: הקוספליי, הקהל והאנרגיה של הרחבה.'],['שיר מקורי','הפקה מלאה: אחראים על הארט דיירקשן ועיצוב הסט.'],['שיר מקורי','בחסותנו: לקחנו חלק בצילום ובהפקה, ליווינו את העריכה וביצענו את תיקון הצבע.']]}
 };
 const VID=[
@@ -131,6 +140,11 @@ const VID=[
  {u:'https://youtu.be/B798dEaEuqs',img:'v4',t:'La Mole Comic-Con 2012',w:1030,h:651},
  {u:'https://www.youtube.com/watch?v=eQFS3XJ5DFQ',img:'v3',t:'Co Catan',w:1280,h:610},
  {u:'https://www.youtube.com/watch?v=UZnua8dMTwg',img:'v2',t:'See the Light',w:1280,h:624}];
+const IG=['DdNlZlHsEzi','Dbq3aFEMeG2','DaxCicEsZcp'];
+const posts=document.getElementById('posts');
+posts.innerHTML=IG.map(id=>`<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/${id}/" data-instgrm-version="14"><a href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener">Instagram @resolveil</a></blockquote>`).join('');
+const loadIG=()=>{const sc=document.createElement('script');sc.async=true;sc.src='https://www.instagram.com/embed.js';document.body.appendChild(sc);};
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();loadIG();}},{rootMargin:'600px'});io.observe(posts);}else loadIG();
 function pick(){
   let q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
   if(T[q])return q;
