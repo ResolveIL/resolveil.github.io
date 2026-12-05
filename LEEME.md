@@ -28,6 +28,6 @@ Abre Claude Code en esta carpeta y pégale:
 7. Abre `signup.js` y pégala en la línea `const ENDPOINT='';` → `const ENDPOINT='https://script.google.com/macros/s/.../exec';`
 8. Sube el cambio a GitHub. Cada registro aparecerá como una fila nueva en la pestaña **Signups**.
 
-- El código de descuento es `RESOLVEIL10` (se cambia en `signup.js`, línea `const CODE=`).
-- Cuando alguien use su descuento, márcalo en la columna **Code used?** de la hoja.
+- Cada persona recibe su propio código (ej. `RV-7KQ2MX`), que queda en la columna **Code** de la hoja. Si alguien se registra otra vez con el mismo correo o teléfono, recibe el mismo código.
+- Cuando alguien te dé su código, búscalo en la hoja (Ctrl + F) y marca **Code used?** para que no se use dos veces.
 - Si después cambias `Code.gs`, usa **Implementar → Administrar implementaciones → Editar → Nueva versión** para que la URL siga siendo la misma.
