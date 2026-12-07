@@ -231,7 +231,7 @@ const VID=[
  {u:'https://www.youtube.com/watch?v=vP5qU6da80o',img:'v1',t:'Blank Space'},
  {u:'https://youtu.be/B798dEaEuqs',img:'v4',t:'La Mole Comic-Con 2012'},
  {u:'https://www.youtube.com/watch?v=eQFS3XJ5DFQ',img:'v3',t:'Co Catan'},
- {u:'https://www.youtube.com/watch?v=UZnua8dMTwg',img:'v2',t:'See the Light'}];
+ {u:'https://www.youtube.com/watch?v=UZnua8dMTwg',img:'v2',t:'Sea the Light'}];
 // ANTES Y DESPUÉS de los servicios: [antes, después] en img/ba/. En el servicio se pone ba:'nombre'.
 const BA={ia:['ia-antes','ia-despues']};
 const baHTML=(k,t)=>`<button type="button" class="ba" aria-pressed="false" aria-label="${t.baAlt}"><img src="img/ba/${BA[k][0]}.jpg" alt="" loading="lazy"><img class="af" src="img/ba/${BA[k][1]}.jpg" alt="" loading="lazy"><span class="lbl b">${t.baB}</span><span class="lbl d">${t.baA}</span><span class="hint hov">${t.baHov}</span><span class="hint tap">${t.baTap}</span></button>`;
