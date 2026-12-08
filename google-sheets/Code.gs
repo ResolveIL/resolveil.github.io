@@ -26,7 +26,7 @@ function doPost(e) {
       const rows = sh.getRange(2, 1, n, COL.code).getValues();
       for (const r of rows) {
         const sameEmail = email && String(r[COL.email - 1]).trim().toLowerCase() === email;
-        const samePhone = phone.length >= 7 && digits(r[COL.phone - 1]) === phone;
+        const samePhone = phone.length >= 8 && digits(r[COL.phone - 1]).slice(-9) === phone.slice(-9); // same number with or without country code
         if ((sameEmail || samePhone) && r[COL.code - 1]) return reply({ ok: true, code: r[COL.code - 1], existing: true });
       }
     }
@@ -74,34 +74,51 @@ function reply(obj) {
 
 // ───────────────────────── PAYPAL ─────────────────────────
 // The PayPal keys live ONLY in: Apps Script > Project Settings (gear) > Script Properties.
-//   PAYPAL_CLIENT_ID  = the app's Client ID
-//   PAYPAL_SECRET     = the app's Secret          (never put it in this code or on the website)
-//   PAYPAL_ENV        = sandbox  (tests, fake money)  or  live  (real payments)
+//   PAYPAL_CLIENT_ID / PAYPAL_SECRET                  = Live keys (real payments)
+//   PAYPAL_SANDBOX_CLIENT_ID / PAYPAL_SANDBOX_SECRET  = Sandbox keys (tests). Optional.
+//   PAYPAL_ENV        = live  or  sandbox
+//   RESOLVEIL_EMAIL   = (optional) the email clients send their photos to. Default: this Google account.
 // The site never decides the price: it only says WHICH service, and the price comes from here.
 const PAY_SHEET = 'Payments';
 const PAY_HEADERS = ['Date', 'Status', 'Order ID', 'Item', 'Amount (ILS)', 'Club code', 'Name', 'Email',
                      'WhatsApp / phone', 'PayPal payer', 'Capture ID', 'Language', 'Mode'];
-const PCOL = { status: 2, order: 3, item: 4, amount: 5, code: 6, name: 7, payer: 10, capture: 11, mode: 13 };
+const PCOL = { status: 2, order: 3, item: 4, amount: 5, code: 6, name: 7, email: 8, phone: 9, payer: 10, capture: 11, lang: 12, mode: 13 };
 const USED_COL = 9;           // 'Code used?' column in Signups
 const CURRENCY = 'ILS';
 const CLUB_OFF = 0.10;        // 10% club discount
 
 // club: true = the 10% club code can be used. Deposits (1 hour to start the plan) are not discounted:
-// the 10% goes on the final payment.
+// the 10% goes on the final payment. parts: paid in that many monthly payments of `price` (PayPal subscription).
 const ITEMS = {
-  session:     { price: 75,  club: true,  name: 'Photo session (1 hour)' },
-  analysis:    { price: 600, club: true,  name: 'Personal image analysis (yearly plan)' },
-  greenscreen: { price: 75,  club: false, name: 'Green screen set rental: 1 hour deposit' },
-  production:  { price: 75,  club: false, name: 'Full production: 1 hour deposit' },
-  reels:       { price: 75,  club: false, name: 'Reel prep & video editing: 1 hour deposit' }
+  session:     { price: 75,  club: true,  kind: 'session',
+                 name: { en: 'Photo session (1 hour)', es: 'Sesión de fotos (1 hora)', he: 'סשן צילום (שעה)' } },
+  analysis:    { price: 600, club: true,  kind: 'analysis',
+                 name: { en: 'Personal image analysis', es: 'Análisis de imagen personal', he: 'ניתוח תדמית אישית' } },
+  analysis3:   { price: 200, club: true,  kind: 'analysis', parts: 3,
+                 name: { en: 'Personal image analysis (3 monthly payments)', es: 'Análisis de imagen personal (3 pagos mensuales)', he: 'ניתוח תדמית אישית (3 תשלומים חודשיים)' } },
+  greenscreen: { price: 75,  club: false, kind: 'deposit',
+                 name: { en: 'Green screen set rental: 1 hour deposit', es: 'Renta de set green screen: depósito de 1 hora', he: 'השכרת סט גרין סקרין: מקדמה של שעה' } },
+  production:  { price: 75,  club: false, kind: 'deposit',
+                 name: { en: 'Full production: 1 hour deposit', es: 'Producción completa: depósito de 1 hora', he: 'הפקת צילום מלאה: מקדמה של שעה' } },
+  reels:       { price: 75,  club: false, kind: 'deposit',
+                 name: { en: 'Reel prep & video editing: 1 hour deposit', es: 'Preparación de reels y edición: depósito de 1 hora', he: 'הכנת רילס ועריכת וידאו: מקדמה של שעה' } },
+  ai1:         { price: 30,  club: true,  kind: 'ai',
+                 name: { en: 'AI photo enhancement: 1 photo', es: 'Mejora de fotos con IA: 1 foto', he: 'שיפור תמונות עם AI: תמונה אחת' } },
+  ai5:         { price: 120, club: true,  kind: 'ai',
+                 name: { en: 'AI photo enhancement: 5 photos, same style', es: 'Mejora de fotos con IA: 5 fotos, mismo estilo', he: 'שיפור תמונות עם AI: 5 תמונות, אותו סגנון' } }
 };
+
+// DELIVERY TIME in business days, shown in the client's email. Leave 0 to not mention it.
+const DELIVERY_DAYS = { session: 0, analysis: 0, analysis3: 0, greenscreen: 0, production: 0, reels: 0, ai1: 0, ai5: 0 };
 
 function payAction(p) {
   switch (p.action) {
-    case 'config':  return payConfig();
-    case 'quote':   return payQuote(p);
-    case 'create':  return payCreate(p);
-    case 'capture': return payCapture(p);
+    case 'config':     return payConfig();
+    case 'quote':      return payQuote(p);
+    case 'create':     return payCreate(p);
+    case 'capture':    return payCapture(p);
+    case 'subscribe':  return paySubscribe(p);
+    case 'subconfirm': return paySubConfirm(p);
   }
   return { ok: false, error: 'action' };
 }
@@ -122,36 +139,38 @@ function payQuote(p) {
   return { ok: true, code: f.status, amount: money(f.status === 'ok' ? it.price * (1 - CLUB_OFF) : it.price) };
 }
 
-function payCreate(p) {
-  if (p.website) return { ok: false, error: 'server' };               // spam bot
+// Checks the item, contact and club code. Returns { it, code, value } or { error }.
+function payPrepare(p, wantParts) {
+  if (p.website) return { error: { ok: false, error: 'server' } };           // spam bot
   const it = ITEMS[p.item];
-  if (!it) return { ok: false, error: 'item' };
-  if (!p.name || (!p.email && !p.phone)) return { ok: false, error: 'contact' };
-
+  if (!it || !!it.parts !== wantParts) return { error: { ok: false, error: 'item' } };
+  if (!p.name || (!p.email && !p.phone)) return { error: { ok: false, error: 'contact' } };
   const code = it.club ? normCode(p.code) : '';
   let amount = it.price;
   if (code) {
     const f = findCode(code);
-    if (f.status !== 'ok') return { ok: false, error: 'code', code: f.status };
+    if (f.status !== 'ok') return { error: { ok: false, error: 'code', code: f.status } };
     amount = it.price * (1 - CLUB_OFF);
   }
-  const value = money(amount);
+  return { it: it, code: code, value: money(amount) };
+}
 
+function payCreate(p) {
+  const q = payPrepare(p, false);
+  if (q.error) return q.error;
   const r = ppFetch('post', '/v2/checkout/orders', {
     intent: 'CAPTURE',
     purchase_units: [{
       reference_id: p.item,
-      description: (it.name + (code ? ' (10% club)' : '')).slice(0, 127),
-      custom_id: code || undefined,
-      amount: { currency_code: CURRENCY, value: value }
+      description: (q.it.name.en + (q.code ? ' (10% club)' : '')).slice(0, 127),
+      custom_id: q.code || undefined,
+      amount: { currency_code: CURRENCY, value: q.value }
     }],
     application_context: { brand_name: 'Resolveil', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW' }
   }, { 'PayPal-Request-Id': Utilities.getUuid() });
   if (r.code >= 300 || !r.json.id) throw new Error('PayPal create ' + r.code + ': ' + r.text.slice(0, 300));
-
-  withLock(() => paySheet().appendRow([new Date(), 'CREATED', r.json.id, p.item, Number(value), code,
-    clean(p.name), clean(p.email), clean(p.phone), '', '', clean(p.lang), ppConf().env]));
-  return { ok: true, id: r.json.id, amount: value };
+  addPayRow(p, r.json.id, q.value, q.code);
+  return { ok: true, id: r.json.id, amount: q.value };
 }
 
 function payCapture(p) {
@@ -184,31 +203,214 @@ function payCapture(p) {
     else if (cap.status === 'PENDING') status = 'PENDING';
     else status = 'FAILED: ' + (cap.status || o.status || '?');
 
+    const payer = (o.payer || {}).email_address || '';
     sh.getRange(row, PCOL.status).setValue(status);
-    sh.getRange(row, PCOL.payer).setValue(clean((o.payer || {}).email_address));
+    sh.getRange(row, PCOL.payer).setValue(clean(payer));
     sh.getRange(row, PCOL.capture).setValue(cap.id || '');
 
-    const code = rec[PCOL.code - 1];
-    if (code && (status === 'PAID' || status === 'PENDING')) markCodeUsed(code, id);
-    if (status === 'PAID' || status === 'PENDING') notifyOwner(rec, status, expected);
-
-    if (status === 'PAID' || status === 'PENDING') return { ok: true, status: status, amount: expected, order: id };
-    return { ok: false, error: 'capture' };
+    if (status !== 'PAID' && status !== 'PENDING') return { ok: false, error: 'capture' };
+    afterPayment(rec, status, expected, payer, id);
+    return { ok: true, status: status, amount: expected, order: id, send: photoEmail(rec) };
   });
 }
 
+// ── 3 monthly payments (PayPal subscription): first payment today, then 2 more, one each month ──
+function paySubscribe(p) {
+  const q = payPrepare(p, true);
+  if (q.error) return q.error;
+  const start = new Date(); start.setDate(start.getDate() + 30);
+  const r = ppFetch('post', '/v1/billing/subscriptions', {
+    plan_id: ppPlan(p.item, q.value),
+    custom_id: (p.item + (q.code ? ':' + q.code : '')).slice(0, 127),
+    start_time: start.toISOString().replace(/\.\d+Z$/, 'Z'),
+    application_context: { brand_name: 'Resolveil', shipping_preference: 'NO_SHIPPING', user_action: 'SUBSCRIBE_NOW' }
+  }, { 'PayPal-Request-Id': Utilities.getUuid() });
+  if (r.code >= 300 || !r.json.id) throw new Error('PayPal subscription ' + r.code + ': ' + r.text.slice(0, 300));
+  addPayRow(p, r.json.id, q.value, q.code);
+  return { ok: true, id: r.json.id, amount: q.value };
+}
+
+function paySubConfirm(p) {
+  const id = String(p.id || '').replace(/[^A-Za-z0-9-]/g, '');
+  if (!id) return { ok: false, error: 'order' };
+  return withLock(() => {
+    const sh = paySheet();
+    const row = findRow(sh, PCOL.order, id);
+    if (!row) return { ok: false, error: 'order' };
+    const rec = sh.getRange(row, 1, 1, PAY_HEADERS.length).getValues()[0];
+    const it = ITEMS[rec[PCOL.item - 1]];
+    const each = money(rec[PCOL.amount - 1]);
+    if (String(rec[PCOL.status - 1]).indexOf('ACTIVE') === 0) return { ok: true, status: 'PAID', amount: each, order: id, parts: it.parts };
+
+    let s = ppFetch('get', '/v1/billing/subscriptions/' + id).json;
+    for (let i = 0; i < 4 && (s.status === 'APPROVED' || s.status === 'APPROVAL_PENDING'); i++) {   // first payment still going through
+      Utilities.sleep(2500);
+      s = ppFetch('get', '/v1/billing/subscriptions/' + id).json;
+    }
+    // ACTIVE only happens after the first payment (setup fee) went through
+    if (s.status !== 'ACTIVE') {
+      sh.getRange(row, PCOL.status).setValue('NOT ACTIVE: ' + (s.status || '?'));
+      return { ok: false, error: 'capture' };
+    }
+    const payer = ((s.subscriber || {}).email_address) || '';
+    sh.getRange(row, PCOL.status).setValue('ACTIVE 1/' + it.parts);
+    sh.getRange(row, PCOL.payer).setValue(clean(payer));
+    afterPayment(rec, 'ACTIVE 1/' + it.parts, each, payer, id);
+    return { ok: true, status: 'PAID', amount: each, order: id, parts: it.parts };
+  });
+}
+
+// One product + one plan per price (e.g. 200 and 180 with the club code), made once and remembered.
+function ppPlan(item, value) {
+  const it = ITEMS[item], c = ppConf(), props = PropertiesService.getScriptProperties();
+  const key = 'PP_PLAN_' + c.env + '_' + item + '_' + value.replace('.', '_');
+  let id = props.getProperty(key);
+  if (id) return id;
+  const pkey = 'PP_PRODUCT_' + c.env + '_' + it.kind;
+  let prod = props.getProperty(pkey);
+  if (!prod) {
+    const r = ppFetch('post', '/v1/catalogs/products', { name: it.name.en.slice(0, 127), type: 'SERVICE' });
+    if (r.code >= 300) throw new Error('PayPal product ' + r.code + ': ' + r.text.slice(0, 300));
+    prod = r.json.id; props.setProperty(pkey, prod);
+  }
+  const price = { value: value, currency_code: CURRENCY };
+  const r = ppFetch('post', '/v1/billing/plans', {
+    product_id: prod,
+    name: (it.name.en + ' ' + CURRENCY + ' ' + value).slice(0, 127),
+    status: 'ACTIVE',
+    billing_cycles: [{ frequency: { interval_unit: 'MONTH', interval_count: 1 }, tenure_type: 'REGULAR', sequence: 1,
+                       total_cycles: it.parts - 1, pricing_scheme: { fixed_price: price } }],
+    payment_preferences: { setup_fee: price, setup_fee_failure_action: 'CANCEL', auto_bill_outstanding: true, payment_failure_threshold: 2 }
+  });
+  if (r.code >= 300 || !r.json.id) throw new Error('PayPal plan ' + r.code + ': ' + r.text.slice(0, 300));
+  props.setProperty(key, r.json.id);
+  return r.json.id;
+}
+
+// Run every day (see setupDailyCheck): updates the 3-payment plans and emails you if something goes wrong.
+function checkSubscriptions() {
+  const sh = paySheet();
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return;
+  const rows = sh.getRange(2, 1, n, PAY_HEADERS.length).getValues();
+  const env = ppConf().env;
+  rows.forEach((rec, i) => {
+    const it = ITEMS[rec[PCOL.item - 1]], old = String(rec[PCOL.status - 1]);
+    if (!it || !it.parts || rec[PCOL.mode - 1] !== env) return;
+    if (!/^(ACTIVE|PAYMENT FAILED|SUSPENDED)/.test(old)) return;
+    const s = ppFetch('get', '/v1/billing/subscriptions/' + rec[PCOL.order - 1]).json;
+    if (!s.status) return;
+    const ex = (((s.billing_info || {}).cycle_executions) || []).filter(x => x.tenure_type === 'REGULAR')[0] || {};
+    const paid = 1 + (ex.cycles_completed || 0);
+    const failed = (s.billing_info || {}).failed_payments_count || 0;
+    let now;
+    if (s.status === 'EXPIRED' || paid >= it.parts) now = 'PAID ' + it.parts + '/' + it.parts;
+    else if (s.status === 'ACTIVE') now = failed ? 'PAYMENT FAILED ' + paid + '/' + it.parts : 'ACTIVE ' + paid + '/' + it.parts;
+    else now = s.status + ' ' + paid + '/' + it.parts;          // SUSPENDED or CANCELLED
+    if (now === old) return;
+    sh.getRange(i + 2, PCOL.status).setValue(now);
+    if (!/^(ACTIVE|PAID)/.test(now)) ownerMail('Resolveil: 3-payment plan needs attention (' + now + ')', rec, now);
+  });
+}
+
+// Run this ONCE from the editor so checkSubscriptions runs by itself every morning.
+function setupDailyCheck() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkSubscriptions').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('checkSubscriptions').timeBased().everyDays(1).atHour(9).create();
+  console.log('Daily check ready');
+}
+
+// ── after a payment: mark the club code, tell you, tell the client ──
+function afterPayment(rec, status, amount, payer, id) {
+  const code = rec[PCOL.code - 1];
+  if (code) markCodeUsed(code, id);
+  ownerMail('Resolveil: new payment ₪' + amount + (rec[PCOL.mode - 1] === 'sandbox' ? ' (TEST)' : ''), rec, status);
+  clientMail(rec, amount, payer, id);
+}
+
+const MAIL = {
+  en: { subj: 'Resolveil: we got your payment', hi: 'Hi {n},', got: 'We received your payment of {a} for: {s}.',
+        ai: 'Next step: send us your photo(s) in full quality, so nothing is lost:\n• WeTransfer (wetransfer.com) to {e}\n• Email to {e} (attached as files, not pasted in the text)\n• Or a Google Drive link shared with {e}\n\nTell us which style you want: natural touch-up, illustration, pop art or fantasy. In the 5-photo package all photos get the same style.\nIf your idea needs many changes or details, message us first and we will send you a quote.',
+        session: 'We will contact you soon to set the date and time of your session.',
+        deposit: 'This is the 1-hour deposit (₪75) to start planning your project. If we do not reach an agreement, we refund it; if we do the work, it comes off the total. We will contact you soon.',
+        analysis: 'We will contact you soon to set the first meeting.',
+        parts: 'This is payment 1 of {p} of {a}. PayPal will charge the next ones automatically, one each month. You can see them in your PayPal account.',
+        days: 'Estimated delivery time: {d} business days.', ref: 'Payment reference: {r}',
+        bye: 'Questions? Just reply to this email, or message us on Instagram @resolveil.\n\nResolveil' },
+  es: { subj: 'Resolveil: recibimos tu pago', hi: 'Hola, {n}:', got: 'Recibimos tu pago de {a} por: {s}.',
+        ai: 'Siguiente paso: mándanos tu(s) foto(s) en calidad completa, para que no se pierda nada:\n• Por WeTransfer (wetransfer.com) a {e}\n• Por correo a {e} (como archivos adjuntos, no pegadas en el texto)\n• O con un enlace de Google Drive compartido con {e}\n\nDinos qué estilo quieres: retoque natural, ilustración, pop art o fantasía. En el paquete de 5 fotos, todas llevan el mismo estilo.\nSi tu idea necesita muchos cambios o detalles, escríbenos antes y te mandamos una cotización.',
+        session: 'Te contactamos pronto para acordar el día y la hora de tu sesión.',
+        deposit: 'Este es el depósito de 1 hora (₪75) para empezar a planear tu proyecto. Si no llegamos a un acuerdo, te lo devolvemos; si hacemos el trabajo, se descuenta del total. Te contactamos pronto.',
+        analysis: 'Te contactamos pronto para acordar la primera reunión.',
+        parts: 'Este es el pago 1 de {p}, de {a} cada uno. PayPal cobrará los siguientes automáticamente, uno cada mes. Los puedes ver en tu cuenta de PayPal.',
+        days: 'Tiempo de entrega estimado: {d} días hábiles.', ref: 'Referencia del pago: {r}',
+        bye: '¿Dudas? Responde a este correo o escríbenos por Instagram @resolveil.\n\nResolveil' },
+  he: { subj: 'Resolveil: התשלום שלכם התקבל', hi: 'היי {n},', got: 'קיבלנו את התשלום שלכם בסך {a} עבור: {s}.',
+        ai: 'השלב הבא: שלחו לנו את התמונות באיכות מלאה, כדי ששום דבר לא יאבד:\n• ב־WeTransfer ‏(wetransfer.com) אל {e}\n• במייל אל {e} (כקבצים מצורפים, לא בתוך הטקסט)\n• או בקישור ל־Google Drive ששותף עם {e}\n\nכתבו לנו איזה סגנון אתם רוצים: ליטוש טבעי, איור, פופ ארט או פנטזיה. בחבילת 5 התמונות כל התמונות מקבלות את אותו סגנון.\nאם הרעיון שלכם דורש הרבה שינויים ופרטים, כתבו לנו קודם ונשלח לכם הצעת מחיר.',
+        session: 'ניצור איתכם קשר בקרוב כדי לקבוע תאריך ושעה לסשן.',
+        deposit: 'זו המקדמה של שעה אחת (75 ₪) כדי להתחיל לתכנן את הפרויקט. אם לא נגיע להסכמה נחזיר אותה, ואם נעשה את העבודה היא תקוזז מהסכום הכולל. ניצור איתכם קשר בקרוב.',
+        analysis: 'ניצור איתכם קשר בקרוב כדי לקבוע את הפגישה הראשונה.',
+        parts: 'זה תשלום 1 מתוך {p}, של {a} כל אחד. PayPal תחייב את הבאים אוטומטית, אחד בכל חודש. אפשר לראות אותם בחשבון ה־PayPal שלכם.',
+        days: 'זמן אספקה משוער: {d} ימי עסקים.', ref: 'מספר אסמכתה: {r}',
+        bye: 'שאלות? פשוט השיבו למייל הזה, או שלחו לנו הודעה באינסטגרם ‎@resolveil.\n\nResolveil' }
+};
+
+function contactEmail() {
+  return PropertiesService.getScriptProperties().getProperty('RESOLVEIL_EMAIL') || Session.getEffectiveUser().getEmail();
+}
+
+// For AI photos the page shows where to send them.
+function photoEmail(rec) {
+  const it = ITEMS[rec[PCOL.item - 1]];
+  return it && it.kind === 'ai' ? contactEmail() : '';
+}
+
+function clientMail(rec, amount, payer, id) {
+  try {
+    const to = String(rec[PCOL.email - 1] || payer || '').replace(/^'/, '');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return;
+    const key = rec[PCOL.item - 1], it = ITEMS[key];
+    const lang = MAIL[rec[PCOL.lang - 1]] ? rec[PCOL.lang - 1] : 'en', m = MAIL[lang];
+    const a = lang === 'he' ? amount + ' ₪' : '₪' + amount;
+    const fill = s => s.replace(/\{n\}/g, String(rec[PCOL.name - 1]).replace(/^'/, '')).replace(/\{a\}/g, a)
+      .replace(/\{s\}/g, it.name[lang]).replace(/\{e\}/g, contactEmail()).replace(/\{p\}/g, it.parts || '')
+      .replace(/\{d\}/g, DELIVERY_DAYS[key]).replace(/\{r\}/g, id);
+    const parts = [m.hi, m.got];
+    if (it.parts) parts.push(m.parts);
+    parts.push(m[it.kind]);
+    if (DELIVERY_DAYS[key]) parts.push(m.days);
+    parts.push(m.ref, m.bye);
+    MailApp.sendEmail({ to: to, subject: m.subj, body: parts.map(fill).join('\n\n'), name: 'Resolveil', replyTo: contactEmail() });
+  } catch (err) { console.error(err); }
+}
+
+function ownerMail(subject, rec, status) {
+  try {
+    const to = Session.getEffectiveUser().getEmail();
+    if (!to) return;
+    let lines = PAY_HEADERS.map((h, i) => h + ': ' + (i === PCOL.status - 1 ? status : rec[i])).join('\n');
+    const wa = digits(rec[PCOL.phone - 1]);
+    if (wa.length >= 8) lines += '\n\nWhatsApp: https://wa.me/' + wa;
+    MailApp.sendEmail(to, subject, lines);
+  } catch (err) { console.error(err); }
+}
+
 // ── helpers ──
+function addPayRow(p, id, value, code) {
+  withLock(() => paySheet().appendRow([new Date(), 'CREATED', id, p.item, Number(value), code,
+    clean(p.name), clean(p.email), clean(p.phone), '', '', clean(p.lang), ppConf().env]));
+}
+
 function ppConf() {
   const all = PropertiesService.getScriptProperties().getProperties();
-  const pick = (exact, re) => {
-    if (all[exact]) return String(all[exact]).trim();
-    const k = Object.keys(all).find(x => re.test(x));
-    return k ? String(all[k]).trim() : '';
-  };
-  const live = /^live$/i.test(pick('PAYPAL_ENV', /env|mode/i));
+  const live = /^live$/i.test(String(all.PAYPAL_ENV || '').trim());
+  const find = re => { const k = Object.keys(all).find(x => re.test(x) && (live ? !/sandbox/i.test(x) : true)); return k ? all[k] : ''; };
+  const id = live ? all.PAYPAL_CLIENT_ID || find(/^(?!.*secret).*client/i)
+                  : all.PAYPAL_SANDBOX_CLIENT_ID || all.PAYPAL_CLIENT_ID || find(/^(?!.*secret).*client/i);
+  const secret = live ? all.PAYPAL_SECRET || find(/secret/i)
+                      : all.PAYPAL_SANDBOX_SECRET || all.PAYPAL_SECRET || find(/secret/i);
   return {
-    id: pick('PAYPAL_CLIENT_ID', /^(?!.*secret).*client/i),
-    secret: pick('PAYPAL_SECRET', /secret/i),
+    id: String(id || '').trim(), secret: String(secret || '').trim(),
     env: live ? 'live' : 'sandbox',
     base: live ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com'
   };
@@ -295,15 +497,6 @@ function findRow(sh, col, value) {
   const vals = sh.getRange(2, col, n, 1).getValues();
   for (let i = vals.length - 1; i >= 0; i--) if (String(vals[i][0]) === value) return i + 2;
   return 0;
-}
-
-function notifyOwner(rec, status, amount) {
-  try {
-    const to = Session.getEffectiveUser().getEmail();
-    if (!to) return;
-    const lines = PAY_HEADERS.map((h, i) => h + ': ' + (i === PCOL.status - 1 ? status : rec[i])).join('\n');
-    MailApp.sendEmail(to, 'Resolveil: new payment ₪' + amount + (rec[PCOL.mode - 1] === 'sandbox' ? ' (TEST)' : ''), lines);
-  } catch (err) { console.error(err); }
 }
 
 function money(x) { return (Math.round(Number(x) * 100) / 100).toFixed(2); }

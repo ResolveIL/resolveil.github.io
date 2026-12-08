@@ -41,9 +41,16 @@ El precio real lo decide `google-sheets/Code.gs` (lista `ITEMS`), nunca la pági
 | Sesión de fotos | ₪75 | Sí (queda en ₪67.50) |
 | Análisis de imagen personal | ₪600 | Sí (queda en ₪540) |
 | Green screen, producción completa, reels | Depósito de ₪75 | No: el 10% va en el pago final |
-| Mejora con IA, eventos | Sin pago en línea (por mensaje) | — |
+| Análisis en 3 pagos | ₪200 hoy + 2 cobros automáticos de ₪200 (uno al mes) | Sí (3 × ₪180) |
+| Mejora con IA | 1 foto ₪30 o 5 fotos (mismo estilo) ₪120 | Sí |
+| Eventos, ideas de IA con muchos cambios | Por mensaje / cotización | — |
 
 Para cambiar un precio: cámbialo en `ITEMS` de `Code.gs` **y** en `pay.js` (ese solo sirve para mostrar el total).
+
+- Después de cada pago, el cliente recibe un correo en su idioma con los siguientes pasos de ese servicio. En la IA le explica cómo mandar sus fotos (WeTransfer, correo o Drive).
+- **Tiempos de entrega:** en `Code.gs`, `DELIVERY_DAYS` (días hábiles por servicio). Con 0 no se menciona en el correo.
+- Las fotos se mandan al correo de esta cuenta de Google. Para usar otro, agrega la propiedad `RESOLVEIL_EMAIL`.
+- **3 pagos:** ejecuta **setupDailyCheck** una vez. Cada mañana revisa los planes y cambia el estado en Payments (ACTIVE 2/3, PAID 3/3…). Si falla un cobro o alguien cancela, te llega un correo.
 
 ### Configuración (una sola vez)
 1. En Apps Script, borra el código y pega otra vez todo `google-sheets/Code.gs`. Guarda.
@@ -51,6 +58,7 @@ Para cambiar un precio: cámbialo en `ITEMS` de `Code.gs` **y** en `pay.js` (ese
    - `PAYPAL_CLIENT_ID` → el Client ID de tu app de PayPal
    - `PAYPAL_SECRET` → el Secret (solo aquí; nunca en el código ni en la página)
    - `PAYPAL_ENV` → `sandbox` para pruebas, `live` para cobrar de verdad
+   - (opcional) `PAYPAL_SANDBOX_CLIENT_ID` y `PAYPAL_SANDBOX_SECRET` → las claves de prueba, para poder volver a probar sin borrar las de Live
 3. Arriba elige la función **testPayPal** y dale **▶ Ejecutar**. Google pedirá permisos nuevos (conectarse a PayPal y mandarte un correo por cada pago): acéptalos. En el registro debe salir `PayPal login OK`.
 4. **Implementar → Administrar implementaciones → Editar → Nueva versión → Implementar** (la URL sigue igual).
 5. Sube los cambios de la página a GitHub.

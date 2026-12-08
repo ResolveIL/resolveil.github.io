@@ -1,3 +1,72 @@
+/* Phone field with country code (used by the club form and by pay.js).
+   Saves the number in international format, e.g. +972501234567, ready for WhatsApp. */
+(function(){
+const CC=[['IL',972],['US',1],['CA',1],['MX',52],['ES',34],['AR',54],['CO',57],['CL',56],['PE',51],['VE',58],['UY',598],['PY',595],['BO',591],['EC',593],
+['BR',55],['GT',502],['SV',503],['HN',504],['NI',505],['CR',506],['PA',507],['CU',53],['DO',1],['PR',1],['GB',44],['IE',353],['FR',33],['DE',49],['IT',39],
+['PT',351],['NL',31],['BE',32],['CH',41],['AT',43],['SE',46],['NO',47],['DK',45],['FI',358],['PL',48],['CZ',420],['HU',36],['RO',40],['BG',359],['GR',30],
+['CY',357],['TR',90],['RU',7],['UA',380],['BY',375],['MD',373],['GE',995],['AM',374],['AZ',994],['KZ',7],['UZ',998],['JO',962],['EG',20],['AE',971],['MA',212],
+['ET',251],['ZA',27],['IN',91],['PH',63],['TH',66],['CN',86],['JP',81],['KR',82],['AU',61],['NZ',64]];
+const DIAL=Object.fromEntries(CC);
+const MAIN={1:'US',7:'RU'};
+const LBL={en:'Country code',es:'Código de país',he:'קידומת מדינה'};
+const flag=c=>String.fromCodePoint(...[...c].map(x=>0x1F1E6+x.charCodeAt(0)-65));
+const st=document.createElement('style');st.textContent=`
+.rvph-f{display:grid;gap:6px;font-size:15px;font-weight:600}
+.rvs-row:has(.rvph-f),.rvp-row:has(.rvph-f){grid-template-columns:minmax(0,1fr)}
+.rvph{display:flex;gap:6px}
+.rvph-cc{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-weight:400;white-space:nowrap;box-sizing:border-box}
+.rvph-cc::after{content:"▾";font-size:12px;color:var(--soft)}
+.rvph-cc select{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;padding:0!important;margin:0;opacity:0;cursor:pointer;font:inherit}
+.rvph-cc:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.rvph input{flex:1;min-width:0}`;
+document.head.appendChild(st);
+function guess(){
+  try{if(Intl.DateTimeFormat().resolvedOptions().timeZone==='Asia/Jerusalem')return 'IL';}catch(_){}
+  for(const l of (navigator.languages||[navigator.language])){const m=/-([A-Za-z]{2})$/.exec(l||'');if(m&&DIAL[m[1].toUpperCase()])return m[1].toUpperCase();}
+  return 'IL';
+}
+const shown=c=>flag(c)+' +'+DIAL[c];
+window.RVPhone={
+  // label: visible text; id: unique id for the number box; v: {cc, phone} to keep what was typed
+  html(lang,label,id,v){
+    v=v||{};const cc=DIAL[v.cc]?v.cc:guess();
+    let dn=null;try{dn=new Intl.DisplayNames([lang],{type:'region'})}catch(_){}
+    const name=c=>{try{return dn?dn.of(c):c}catch(_){return c}};
+    const rest=CC.filter(x=>x[0]!=='IL').sort((a,b)=>name(a[0]).localeCompare(name(b[0]),lang));
+    const opts=[CC[0],...rest].map(([c,d])=>`<option value="${c}"${c===cc?' selected':''}>${flag(c)} ${name(c)} +${d}</option>`).join('');
+    const q=String(v.phone||'').replace(/"/g,'&quot;');
+    return `<div class="rvph-f"><label for="${id}">${label}</label><span class="rvph" dir="ltr"><span class="rvph-cc"><span class="rvph-v">${shown(cc)}</span><select name="cc" aria-label="${LBL[lang]||LBL.en}">${opts}</select></span><input id="${id}" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" dir="ltr" value="${q}"></span></div>`;
+  },
+  bind(root){
+    const sel=root.querySelector('select[name=cc]'),inp=root.querySelector('input[name=phone]');if(!sel||!inp)return;
+    const show=()=>{root.querySelector('.rvph-v').textContent=shown(sel.value)};
+    sel.addEventListener('change',()=>{show();inp.focus()});
+    // Typing +34… or 0034… picks the country by itself
+    inp.addEventListener('input',()=>{
+      let d=inp.value.replace(/[^\d+]/g,'');
+      if(d.startsWith('00'))d='+'+d.slice(2);
+      if(!d.startsWith('+'))return;d=d.slice(1);
+      for(let n=3;n>0;n--){const code=+d.slice(0,n);if(d.length<n)continue;
+        if(DIAL[sel.value]===code)return;
+        const c=MAIN[code]||(CC.find(x=>x[1]===code)||[])[0];if(c){sel.value=c;show();return;}}
+    });
+  },
+  full(root){
+    const sel=root.querySelector('select[name=cc]'),inp=root.querySelector('input[name=phone]');
+    const raw=(inp&&inp.value||'').trim();if(!raw)return '';
+    let d=raw.replace(/[^\d+]/g,'');
+    if(d.startsWith('+'))return '+'+d.replace(/\+/g,'');
+    if(d.startsWith('00'))return '+'+d.slice(2);
+    const cc=sel&&DIAL[sel.value]?sel.value:'IL',dial=String(DIAL[cc]);
+    d=d.replace(/\D/g,'');
+    if(cc!=='IT')d=d.replace(/^0+/,'');
+    if(!(d.startsWith(dial)&&d.length>=dial.length+8))d=dial+d;   // someone typed 972… without the +
+    return '+'+d;
+  },
+  valid(n){const d=String(n||'').replace(/\D/g,'');return d.length>=8&&d.length<=15;}
+};
+})();
+
 /* Resolveil Club — 10% sign-up form (shared by all pages).
    SETUP: paste your Google Apps Script web-app URL below (see LEEME.md). */
 (function(){
@@ -9,21 +78,21 @@ en:{k:'Resolveil Club',t:'10% off your first booking',lead:'Join the list and ge
  name:'Name',email:'Email',phone:'WhatsApp / phone',either:'Email or WhatsApp: at least one.',interest:'What are you interested in? (optional)',choose:'Choose…',
  consent:'I agree that Resolveil may contact me with offers and news. I can unsubscribe anytime.',btn:'Get my 10%',sending:'Sending…',
  okT:'You\'re in!',okT2:'You\'re already on the list!',okP:'Your personal code for 10% off your first booking:',okN:'This code is just for you. Send it to us when you book by message, or show it when you pay. One use only.',copy:'Copy code',copied:'Copied',
- errNeed:'Add your email or WhatsApp number.',errSend:'Something went wrong. Please try again, or message us on Instagram @resolveil.',
+ errNeed:'Add your email or WhatsApp number.',errPhone:'Check the phone number and its country code.',errSend:'Something went wrong. Please try again, or message us on Instagram @resolveil.',
  privacy:'We only use your details to send you Resolveil offers. We never share or sell them.',
  opts:['Photo session','Personal image analysis','Green screen set rental','Full production','Reel prep & video editing','AI photo enhancement','Event production','Something else']},
 es:{k:'Club Resolveil',t:'10% de descuento en tu primera reserva',lead:'Únete a la lista y obtén 10% de descuento en tu primera sesión o servicio, además de acceso antes que nadie a fechas libres y servicios nuevos.',
  name:'Nombre',email:'Correo',phone:'WhatsApp / teléfono',either:'Correo o WhatsApp: al menos uno.',interest:'¿Qué te interesa? (opcional)',choose:'Elige…',
  consent:'Acepto que Resolveil me contacte con ofertas y novedades. Puedo darme de baja cuando quiera.',btn:'Quiero mi 10%',sending:'Enviando…',
  okT:'¡Ya estás dentro!',okT2:'¡Ya estabas en la lista!',okP:'Tu código personal para 10% de descuento en tu primera reserva:',okN:'Este código es solo tuyo. Mándanoslo cuando reserves por mensaje, o muéstralo al pagar. Un solo uso.',copy:'Copiar código',copied:'Copiado',
- errNeed:'Agrega tu correo o tu número de WhatsApp.',errSend:'Algo salió mal. Intenta de nuevo o escríbenos por Instagram @resolveil.',
+ errNeed:'Agrega tu correo o tu número de WhatsApp.',errPhone:'Revisa el número y su código de país.',errSend:'Algo salió mal. Intenta de nuevo o escríbenos por Instagram @resolveil.',
  privacy:'Solo usamos tus datos para mandarte ofertas de Resolveil. Nunca los compartimos ni los vendemos.',
  opts:['Sesión de fotos','Análisis de imagen personal','Renta de set green screen','Producción completa','Preparación de reels y edición','Mejora de fotos con IA','Producción de eventos','Otra cosa']},
 he:{k:'מועדון Resolveil',t:'10% הנחה על ההזמנה הראשונה',lead:'הצטרפו לרשימה וקבלו 10% הנחה על הסשן או השירות הראשון שלכם, וגם גישה ראשונה לתאריכים פנויים ולשירותים חדשים.',
  name:'שם',email:'אימייל',phone:'וואטסאפ / טלפון',either:'אימייל או וואטסאפ, לפחות אחד מהם.',interest:'במה אתם מתעניינים? (לא חובה)',choose:'בחרו…',
  consent:'אני מסכים/ה ש־Resolveil תיצור איתי קשר עם הטבות ועדכונים. אפשר להסיר את עצמי בכל עת.',btn:'לקבלת 10% הנחה',sending:'שולחים…',
  okT:'נרשמתם!',okT2:'אתם כבר ברשימה!',okP:'הקוד האישי שלכם ל־10% הנחה על ההזמנה הראשונה:',okN:'הקוד הזה שלכם בלבד. שלחו לנו אותו כשאתם מזמינים בהודעה, או הציגו אותו בתשלום. לשימוש חד־פעמי.',copy:'העתקת הקוד',copied:'הועתק',
- errNeed:'הוסיפו אימייל או מספר וואטסאפ.',errSend:'משהו השתבש. נסו שוב, או שלחו לנו הודעה באינסטגרם ‎@resolveil.',
+ errNeed:'הוסיפו אימייל או מספר וואטסאפ.',errPhone:'בדקו את מספר הטלפון ואת קידומת המדינה.',errSend:'משהו השתבש. נסו שוב, או שלחו לנו הודעה באינסטגרם ‎@resolveil.',
  privacy:'נשתמש בפרטים רק כדי לשלוח לכם הטבות של Resolveil. לעולם לא נשתף או נמכור אותם.',
  opts:['סשן צילום','ניתוח תדמית אישית','השכרת סט גרין סקרין','הפקת צילום מלאה','הכנת רילס ועריכת וידאו','שיפור תמונות עם AI','הפקת אירועים','משהו אחר']}
 };
@@ -73,7 +142,7 @@ function draw(el){
   el.innerHTML=`<div class="rvs">${side}<form novalidate>
 <label>${t.name}<input name="name" autocomplete="name" maxlength="80" required></label>
 <div class="rvs-row"><label>${t.email}<input name="email" type="email" autocomplete="email" maxlength="120" dir="ltr"></label>
-<label>${t.phone}<input name="phone" type="tel" autocomplete="tel" maxlength="30" dir="ltr"></label></div>
+${RVPhone.html(L,t.phone,id+'-ph',keep)}</div>
 <p class="rvs-hint">${t.either}</p>
 <label>${t.interest}<select name="interest"><option value="">${t.choose}</option>${t.opts.map((o,i)=>`<option value="${esc(OPT_KEYS[i])}">${o}</option>`).join('')}</select></label>
 <label class="rvs-c"><input type="checkbox" name="consent" required><span>${t.consent}</span></label>
@@ -81,6 +150,7 @@ function draw(el){
 <p class="rvs-err" id="${id}-err" aria-live="polite"></p>
 <button class="rvs-b" type="submit">${t.btn}</button></form></div>`;
   el.querySelectorAll('[name]').forEach(f=>{if(f.name in keep){f.type==='checkbox'?f.checked=keep[f.name]:f.value=keep[f.name]}});
+  RVPhone.bind(el);
   el.querySelector('form').addEventListener('submit',e=>send(e,el));
 }
 
@@ -92,10 +162,12 @@ async function send(e,el){
   if(!v('name')){f.elements.name.focus();return;}
   if(!v('email')&&!v('phone')){err.textContent=t.errNeed;f.elements.email.focus();return;}
   if(v('email')&&!f.elements.email.checkValidity()){f.elements.email.focus();f.elements.email.reportValidity();return;}
+  const ph=RVPhone.full(f);
+  if(v('phone')&&!RVPhone.valid(ph)){err.textContent=t.errPhone;f.elements.phone.focus();return;}
   if(!f.elements.consent.checked){f.elements.consent.focus();f.elements.consent.reportValidity();return;}
   if(!ENDPOINT){err.textContent=t.errSend;return;}
   b.disabled=true;b.textContent=t.sending;
-  const body=new URLSearchParams({name:v('name'),email:v('email'),phone:v('phone'),interest:v('interest'),consent:'yes',website:v('website'),lang:L,page:el.dataset.page||location.pathname});
+  const body=new URLSearchParams({name:v('name'),email:v('email'),phone:ph,interest:v('interest'),consent:'yes',website:v('website'),lang:L,page:el.dataset.page||location.pathname});
   try{
     const r=await fetch(ENDPOINT,{method:'POST',body});
     const j=await r.json();
