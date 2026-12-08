@@ -31,3 +31,34 @@ Abre Claude Code en esta carpeta y pégale:
 - Cada persona recibe su propio código (ej. `RV-7KQ2MX`), que queda en la columna **Code** de la hoja. Si alguien se registra otra vez con el mismo correo o teléfono, recibe el mismo código.
 - Cuando alguien te dé su código, búscalo en la hoja (Ctrl + F) y marca **Code used?** para que no se use dos veces.
 - Si después cambias `Code.gs`, usa **Implementar → Administrar implementaciones → Editar → Nueva versión** para que la URL siga siendo la misma.
+
+## Pagos en línea con PayPal (en shekels)
+Los botones **Pagar en línea / Pagar el depósito** de las tarjetas de servicios abren una ventana de pago (`pay.js`).
+El precio real lo decide `google-sheets/Code.gs` (lista `ITEMS`), nunca la página: nadie puede cambiar el precio desde el navegador.
+
+| Servicio | Cobro | ¿Acepta el código del club? |
+|---|---|---|
+| Sesión de fotos | ₪75 | Sí (queda en ₪67.50) |
+| Análisis de imagen personal | ₪600 | Sí (queda en ₪540) |
+| Green screen, producción completa, reels | Depósito de ₪75 | No: el 10% va en el pago final |
+| Mejora con IA, eventos | Sin pago en línea (por mensaje) | — |
+
+Para cambiar un precio: cámbialo en `ITEMS` de `Code.gs` **y** en `pay.js` (ese solo sirve para mostrar el total).
+
+### Configuración (una sola vez)
+1. En Apps Script, borra el código y pega otra vez todo `google-sheets/Code.gs`. Guarda.
+2. **Configuración del proyecto (engrane) → Propiedades de la secuencia de comandos**. Debe haber tres:
+   - `PAYPAL_CLIENT_ID` → el Client ID de tu app de PayPal
+   - `PAYPAL_SECRET` → el Secret (solo aquí; nunca en el código ni en la página)
+   - `PAYPAL_ENV` → `sandbox` para pruebas, `live` para cobrar de verdad
+3. Arriba elige la función **testPayPal** y dale **▶ Ejecutar**. Google pedirá permisos nuevos (conectarse a PayPal y mandarte un correo por cada pago): acéptalos. En el registro debe salir `PayPal login OK`.
+4. **Implementar → Administrar implementaciones → Editar → Nueva versión → Implementar** (la URL sigue igual).
+5. Sube los cambios de la página a GitHub.
+
+### Probar con el sandbox
+- Paga en la página con tu cuenta **personal** de prueba del sandbox (no la de negocio). La ventana muestra "Modo de prueba".
+- Cada pago crea una fila en la pestaña **Payments** de la hoja (CREATED → PAID) y te llega un correo que dice (TEST).
+- Si se usó un código del club, en **Signups** se marca solo la columna **Code used?** y ya no sirve otra vez.
+
+### Pasar a cobros reales
+En las propiedades del paso 2 cambia el Client ID y el Secret por los de **Live** y pon `PAYPAL_ENV` = `live`. No hace falta volver a implementar.

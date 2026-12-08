@@ -1,0 +1,244 @@
+/* Resolveil — online payment with PayPal (window that opens from the service cards).
+   Uses the same Apps Script URL as signup.js. The real price is decided in google-sheets/Code.gs:
+   the prices here are only for showing the total before paying. */
+(function(){
+const ITEMS={
+ session:{p:75,club:1},
+ analysis:{p:600,club:1},
+ greenscreen:{p:75,dep:1},
+ production:{p:75,dep:1},
+ reels:{p:75,dep:1}
+};
+const OFF=0.10;
+const LOC={en:'en_US',es:'es_ES',he:'he_IL'};
+
+const T={
+en:{k:'Pay online',dep:'Deposit: 1 hour',name:'Name',email:'Email',phone:'WhatsApp / phone',either:'Email or WhatsApp: at least one, so we can set the date with you.',
+ code:'Club code (optional)',apply:'Apply',codeOk:'10% club discount applied.',codeBad:'We can\'t find this code. Check it and try again.',codeUsed:'This code was already used.',codeErr:'We couldn\'t check the code right now. Try again.',
+ codeDep:'Your 10% club code applies to the final payment, not to this deposit.',total:'Total',payWith:'Pay safely with PayPal or a card:',loading:'Loading PayPal…',
+ errNeed:'Add your email or WhatsApp number.',errLoad:'Online payment is not available right now. Message us on Instagram @resolveil to book.',
+ errPay:'The payment did not go through and nothing was charged. Try again or use another card.',declined:'Your card was declined. Try another payment method.',
+ errConfirm:'We could not confirm the payment. If PayPal charged you, message us on Instagram @resolveil with this reference:',
+ okT:'Payment received!',okP:'Thanks, {n}. We got your payment of {a}. We will contact you soon to set the date.',pending:'PayPal is still reviewing this payment. We will let you know when it clears.',
+ ref:'Payment reference:',close:'Close',test:'Test mode: no real money is charged.'},
+es:{k:'Pagar en línea',dep:'Depósito: 1 hora',name:'Nombre',email:'Correo',phone:'WhatsApp / teléfono',either:'Correo o WhatsApp: al menos uno, para acordar la fecha contigo.',
+ code:'Código del club (opcional)',apply:'Aplicar',codeOk:'Descuento del club de 10% aplicado.',codeBad:'No encontramos este código. Revísalo e intenta de nuevo.',codeUsed:'Este código ya se usó.',codeErr:'No pudimos revisar el código ahora. Intenta de nuevo.',
+ codeDep:'Tu código de 10% del club se aplica al pago final, no a este depósito.',total:'Total',payWith:'Paga seguro con PayPal o con tarjeta:',loading:'Cargando PayPal…',
+ errNeed:'Agrega tu correo o tu número de WhatsApp.',errLoad:'El pago en línea no está disponible ahora. Escríbenos por Instagram @resolveil para reservar.',
+ errPay:'El pago no se completó y no se cobró nada. Intenta de nuevo o usa otra tarjeta.',declined:'Tu tarjeta fue rechazada. Prueba con otro método de pago.',
+ errConfirm:'No pudimos confirmar el pago. Si PayPal te cobró, escríbenos por Instagram @resolveil con esta referencia:',
+ okT:'¡Pago recibido!',okP:'Gracias, {n}. Recibimos tu pago de {a}. Te contactamos pronto para acordar la fecha.',pending:'PayPal todavía está revisando este pago. Te avisamos cuando se confirme.',
+ ref:'Referencia del pago:',close:'Cerrar',test:'Modo de prueba: no se cobra dinero real.'},
+he:{k:'תשלום אונליין',dep:'מקדמה: שעה אחת',name:'שם',email:'אימייל',phone:'וואטסאפ / טלפון',either:'אימייל או וואטסאפ, לפחות אחד מהם, כדי שנוכל לקבוע איתכם תאריך.',
+ code:'קוד מועדון (לא חובה)',apply:'החלה',codeOk:'הנחת המועדון של 10% הוחלה.',codeBad:'לא מצאנו את הקוד הזה. בדקו אותו ונסו שוב.',codeUsed:'הקוד הזה כבר נוצל.',codeErr:'לא הצלחנו לבדוק את הקוד כרגע. נסו שוב.',
+ codeDep:'קוד ה־10% של המועדון יחול על התשלום הסופי, לא על המקדמה.',total:'סה״כ לתשלום',payWith:'שלמו בבטחה עם PayPal או בכרטיס:',loading:'טוענים את PayPal…',
+ errNeed:'הוסיפו אימייל או מספר וואטסאפ.',errLoad:'התשלום האונליין לא זמין כרגע. שלחו לנו הודעה באינסטגרם ‎@resolveil כדי להזמין.',
+ errPay:'התשלום לא עבר ולא חויבתם. נסו שוב או השתמשו בכרטיס אחר.',declined:'הכרטיס נדחה. נסו אמצעי תשלום אחר.',
+ errConfirm:'לא הצלחנו לאשר את התשלום. אם PayPal חייבה אתכם, שלחו לנו הודעה באינסטגרם ‎@resolveil עם האסמכתה הזו:',
+ okT:'התשלום התקבל!',okP:'תודה, {n}. קיבלנו את התשלום שלכם בסך {a}. ניצור איתכם קשר בקרוב כדי לקבוע תאריך.',pending:'PayPal עדיין בודקת את התשלום. נעדכן אתכם כשיאושר.',
+ ref:'מספר אסמכתה:',close:'סגירה',test:'מצב בדיקה: לא יחויב כסף אמיתי.'}
+};
+
+const css=`
+.rvp{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid var(--line);border-radius:6px;background:var(--card,var(--bg));color:var(--ink);padding:clamp(20px,4vw,32px);box-sizing:border-box}
+.rvp::backdrop{background:rgba(22,23,27,.78)}
+.rvp-x{position:absolute;top:10px;inset-inline-end:10px;min-width:44px;min-height:44px;border:0;border-radius:4px;background:none;color:var(--ink);font:700 20px system-ui,sans-serif;cursor:pointer}
+.rvp-k{font-weight:700;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--acc);margin:0}
+.rvp h2{font-size:clamp(28px,4vw,36px);margin:6px 48px 4px 0}:root[dir=rtl] .rvp h2{margin:6px 0 4px 48px}
+.rvp-tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);border:1px solid var(--acc);padding:2px 10px;border-radius:999px;margin:0}
+.rvp form{display:grid;gap:14px;margin-top:16px}
+.rvp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.rvp label{display:grid;gap:6px;font-size:15px;font-weight:600}
+.rvp input{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400;box-sizing:border-box}
+.rvp input:focus-visible,.rvp button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rvp-cd{display:flex;gap:8px}.rvp-cd input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px}
+.rvp-ap{min-height:48px;padding:0 18px;border:1.5px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font:inherit;font-weight:700;cursor:pointer}
+.rvp-ap:disabled{opacity:.6;cursor:wait}
+.rvp-note,.rvp-hint{margin:0;font-size:14px;color:var(--soft)}.rvp-hint{margin-top:-6px}
+.rvp-msg{margin:-6px 0 0;font-size:14px;font-weight:600}.rvp-msg:empty{display:none}.rvp-msg.ok{color:var(--ink)}.rvp-msg.bad{color:var(--acc)}
+.rvp-note.dep{border-inline-start:3px solid var(--acc);padding-inline-start:10px}
+.rvp-tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.rvp-tot b{font:700 26px "Frank Ruhl Libre",Georgia,serif;white-space:nowrap}.rvp-tot s{color:var(--soft);font-size:16px;margin-inline-end:8px}
+.rvp-err{margin:0;color:var(--acc);font-weight:600;font-size:15px}.rvp-err:empty{display:none}
+.rvp-pp{min-height:50px}.rvp-pp p{margin:0;color:var(--soft);font-size:14px}
+.rvp-test{margin:0;font-size:13px;font-weight:700;color:var(--acc)}
+.rvp-hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+.rvp-ok{display:grid;gap:12px;margin-top:10px}.rvp-ok p{margin:0}.rvp-ok code{font:700 15px ui-monospace,monospace;color:var(--acc)}
+.rvp-done{min-height:48px;border:0;border-radius:999px;background:var(--accbg,var(--acc));color:#F3ECDD;font:inherit;font-weight:700;cursor:pointer;padding:0 24px;justify-self:start}
+@media(max-width:480px){.rvp-row{grid-template-columns:minmax(0,1fr)}}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+let L=document.documentElement.lang in T?document.documentElement.lang:'en';
+let dlg=null,opener=null;
+let S=null; // current checkout: {item,title,vals,code,codeState,amount,done,err}
+let cfg=null,sdk=null;
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>{const v=Number(n),s=v%1?v.toFixed(2):String(v);return L==='he'?s+' ₪':'₪'+s;};
+const normCode=s=>{s=String(s||'').toUpperCase().replace(/\s+/g,'');return /^RV[A-Z0-9]{6}$/.test(s)?'RV-'+s.slice(2):s;};
+const endpoint=()=>(window.RVSignup&&RVSignup.endpoint)||'';
+const post=o=>fetch(endpoint(),{method:'POST',body:new URLSearchParams(o)}).then(r=>r.json());
+
+function loadSDK(){
+  if(sdk)return sdk;
+  sdk=post({action:'config'}).then(c=>{
+    if(!c.ok||!c.clientId)throw new Error('setup');
+    cfg=c;
+    return new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(c.clientId)+'&currency='+(c.currency||'ILS')+'&intent=capture&components=buttons&locale='+LOC[L];
+      s.onload=res;s.onerror=rej;document.head.appendChild(s);
+    });
+  });
+  sdk.catch(()=>{sdk=null});
+  return sdk;
+}
+
+function ensureDialog(){
+  if(dlg)return;
+  dlg=document.createElement('dialog');dlg.className='rvp';dlg.setAttribute('aria-labelledby','rvp-t');
+  document.body.appendChild(dlg);
+  dlg.addEventListener('close',()=>{if(S&&S.done)S=null;if(opener)opener.focus();});
+  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.rvp-x,.rvp-done'))dlg.close();});
+}
+
+function keep(){
+  if(!S||S.done||!dlg)return;
+  dlg.querySelectorAll('form [name]').forEach(f=>{S.vals[f.name]=f.value});
+}
+
+function draw(){
+  if(!S)return;
+  const t=T[L],it=ITEMS[S.item];
+  let h=`<button type="button" class="rvp-x" aria-label="${t.close}">✕</button><p class="rvp-k">${t.k}</p><h2 id="rvp-t">${esc(typeof S.title==='function'?S.title():S.title)}</h2>`;
+  if(S.done){
+    const msg=t.okP.replace('{n}',esc(S.vals.name)).replace('{a}',`<b dir="ltr">${fmt(S.done.amount)}</b>`);
+    h+=`<div class="rvp-ok" role="status"><h3>${t.okT}</h3><p>${msg}</p>${S.done.status==='PENDING'?`<p>${t.pending}</p>`:''}<p class="rvp-note">${t.ref} <code dir="ltr">${esc(S.done.order)}</code></p><button type="button" class="rvp-done">${t.close}</button></div>`;
+    dlg.innerHTML=h;return;
+  }
+  const v=S.vals;
+  if(it.dep)h+=`<p class="rvp-tag">${t.dep}</p>`;
+  h+=`<form novalidate>
+<label>${t.name}<input name="name" autocomplete="name" maxlength="80" required value="${esc(v.name)}"></label>
+<div class="rvp-row"><label>${t.email}<input name="email" type="email" autocomplete="email" maxlength="120" dir="ltr" value="${esc(v.email)}"></label>
+<label>${t.phone}<input name="phone" type="tel" autocomplete="tel" maxlength="30" dir="ltr" value="${esc(v.phone)}"></label></div>
+<p class="rvp-hint">${t.either}</p>`;
+  if(it.club){
+    const m=codeMsg();
+    h+=`<label>${t.code}<span class="rvp-cd"><input name="code" dir="ltr" autocomplete="off" maxlength="12" placeholder="RV-XXXXXX" value="${esc(v.code)}"><button type="button" class="rvp-ap">${t.apply}</button></span></label>
+<p class="rvp-msg ${m[0]}" aria-live="polite">${m[1]}</p>`;
+  }else if(it.dep)h+=`<p class="rvp-note dep">${t.codeDep}</p>`;
+  h+=`<div class="rvp-hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+<div class="rvp-tot"><span>${t.total}</span><b dir="ltr">${totHTML()}</b></div>
+<p class="rvp-err" aria-live="assertive">${S.err?esc(S.err):''}</p>
+<p class="rvp-note">${t.payWith}</p>
+<div class="rvp-pp"><p>${t.loading}</p></div>
+<p class="rvp-test" hidden>${t.test}</p></form>`;
+  dlg.innerHTML=h;
+  const f=dlg.querySelector('form');
+  f.addEventListener('submit',e=>e.preventDefault());
+  const ap=f.querySelector('.rvp-ap');
+  if(ap){
+    ap.onclick=()=>applyCode();
+    f.elements.code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCode();}});
+  }
+  mountButtons();
+}
+
+function codeMsg(){
+  const t=T[L],c=S.codeState;
+  return c==='ok'?['ok',t.codeOk]:c==='used'?['bad',t.codeUsed]:c==='invalid'?['bad',t.codeBad]:c==='error'?['bad',t.codeErr]:['',''];
+}
+const totHTML=()=>(S.codeState==='ok'?`<s>${fmt(ITEMS[S.item].p)}</s>`:'')+fmt(S.amount);
+// Update only the code message and the total (never redraw while the PayPal buttons are working).
+function showCode(){
+  const m=codeMsg(),e=dlg.querySelector('.rvp-msg'),b=dlg.querySelector('.rvp-tot b'),i=dlg.querySelector('input[name=code]');
+  if(e){e.className='rvp-msg '+m[0];e.textContent=m[1];}
+  if(b)b.innerHTML=totHTML();
+  if(i&&S.code)i.value=S.code;
+}
+
+function setErr(msg){S.err=msg||'';const e=dlg.querySelector('.rvp-err');if(e)e.textContent=S.err;}
+
+function check(){
+  const f=dlg.querySelector('form'),t=T[L],v=n=>f.elements[n].value.trim();
+  setErr('');
+  if(!v('name')){f.elements.name.focus();f.elements.name.reportValidity();return false;}
+  if(!v('email')&&!v('phone')){setErr(t.errNeed);f.elements.email.focus();return false;}
+  if(v('email')&&!f.elements.email.checkValidity()){f.elements.email.focus();f.elements.email.reportValidity();return false;}
+  return true;
+}
+
+// Checks the club code with the server. Returns true if paying can go on.
+async function applyCode(){
+  const it=ITEMS[S.item];if(!it.club)return true;
+  keep();
+  const code=normCode(S.vals.code);
+  if(!code){S.code='';S.codeState='';S.amount=it.p;showCode();return true;}
+  if(code===S.code&&S.codeState==='ok')return true;
+  const b=dlg.querySelector('.rvp-ap');if(b)b.disabled=true;
+  try{
+    const j=await post({action:'quote',item:S.item,code});
+    if(!j.ok)throw 0;
+    S.code=code;S.vals.code=code;S.codeState=j.code;S.amount=Number(j.amount);
+  }catch(_){S.code='';S.codeState='error';S.amount=it.p;}
+  if(b)b.disabled=false;
+  showCode();
+  return S.codeState==='ok';
+}
+
+function mountButtons(){
+  const box=dlg.querySelector('.rvp-pp'),t=T[L];
+  loadSDK().then(()=>{
+    if(!box.isConnected||!window.paypal)return;
+    box.innerHTML='';
+    if(cfg.env!=='live')dlg.querySelector('.rvp-test').hidden=false;
+    let failMsg='';
+    window.paypal.Buttons({
+      style:{layout:'vertical',shape:'pill',label:'pay',tagline:false},
+      onClick:async(_,actions)=>{
+        if(!check())return actions.reject();
+        const it=ITEMS[S.item];
+        if(it.club&&normCode(dlg.querySelector('form').elements.code.value)!==S.code){
+          if(!(await applyCode()))return actions.reject();
+        }else keep();
+        return actions.resolve();
+      },
+      createOrder:async()=>{
+        keep();failMsg='';
+        const v=S.vals;
+        const j=await post({action:'create',item:S.item,name:v.name,email:v.email,phone:v.phone,code:ITEMS[S.item].club?S.code:'',website:v.website||'',lang:L});
+        if(!j.ok){
+          failMsg=j.error==='code'?(j.code==='used'?t.codeUsed:t.codeBad):j.error==='contact'?t.errNeed:T[L].errPay;
+          throw new Error(j.error);
+        }
+        return j.id;
+      },
+      onApprove:async(d,actions)=>{
+        let j;
+        try{j=await post({action:'capture',id:d.orderID});}catch(_){j={ok:false,error:'network'};}
+        if(!j.ok&&j.error==='declined'){setErr(T[L].declined);return actions.restart();}
+        if(!j.ok){setErr(T[L].errConfirm+' '+d.orderID);return;}
+        S.done={amount:j.amount,status:j.status,order:j.order||d.orderID};
+        try{localStorage.setItem('rv-paid',S.item)}catch(_){}
+        draw();
+      },
+      onError:()=>{setErr(failMsg||T[L].errPay);failMsg='';}
+    }).render(box).catch(()=>{});
+  }).catch(()=>{if(box.isConnected)box.innerHTML=`<p class="rvp-err">${esc(t.errLoad)}</p>`;});
+}
+
+window.RVPay={
+  // title: text, or a function that returns it in the current language
+  open(item,title,from){
+    if(!ITEMS[item])return;
+    ensureDialog();opener=from||null;
+    if(!S||S.item!==item||S.done)S={item,title,vals:{name:'',email:'',phone:'',code:'',website:''},code:'',codeState:'',amount:ITEMS[item].p,done:null,err:''};
+    S.title=title;S.err='';
+    draw();
+    if(!dlg.open)dlg.showModal();
+    const n=dlg.querySelector('input[name=name]');if(n)n.focus();
+  },
+  setLang(l){if(!T[l])return;keep();L=l;if(dlg&&dlg.open)draw();}
+};
+})();

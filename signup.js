@@ -106,6 +106,7 @@ async function send(e,el){
 }
 
 window.RVSignup={
+  endpoint:ENDPOINT,
   mount(el,page){el.dataset.rvsId='rvs'+boxes.length;el.dataset.page=page||'';boxes.push(el);draw(el);},
   setLang(l){if(!T[l])return;L=l;boxes.forEach(draw);}
 };
