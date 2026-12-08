@@ -27,7 +27,7 @@ en:{k:'Pay online',dep:'Deposit: 1 hour',name:'Name',email:'Email',phone:'WhatsA
  errNeed:'Add your email or WhatsApp number.',errPhone:'Check the phone number and its country code.',errLoad:'Online payment is not available right now. Message us on Instagram @resolveil to book.',
  errPay:'The payment did not go through and nothing was charged. Try again or use another card.',declined:'Your card was declined. Try another payment method.',
  errConfirm:'We could not confirm the payment. If PayPal charged you, message us on Instagram @resolveil with this reference:',
- opts:{analysis:'Full payment',analysis3:'3 monthly payments',ai1:'1 photo',ai5:'5 photos, same style'},choose:'Choose an option',style:'Style',chooseStyle:'Choose a style…',errStyle:'Choose a style for your photos.',
+ opts:{analysis:'Full payment',analysis3:'3 monthly payments',ai1:'1 photo',ai5:'5 photos, same style'},choose:'Choose an option',anNote:'Full payment: your complete 1-year plan at once. 3 payments: each one gives you 2 months of your plan.',style:'Style',chooseStyle:'Choose a style…',errStyle:'Choose a style for your photos.',
  styles:{natural:'Natural touch-up',illustration:'Illustration',popart:'Pop art',fantasy:'Fantasy'},
  aiNote:'In the 5-photo package all photos get the same style. Ideas with many changes or details are quoted by message.',
  today:'Today',partsNote:'You pay {a} today and PayPal charges the same amount each month, {m} more times. No interest.',
@@ -41,7 +41,7 @@ es:{k:'Pagar en línea',dep:'Depósito: 1 hora',name:'Nombre',email:'Correo',pho
  errNeed:'Agrega tu correo o tu número de WhatsApp.',errPhone:'Revisa el número y su código de país.',errLoad:'El pago en línea no está disponible ahora. Escríbenos por Instagram @resolveil para reservar.',
  errPay:'El pago no se completó y no se cobró nada. Intenta de nuevo o usa otra tarjeta.',declined:'Tu tarjeta fue rechazada. Prueba con otro método de pago.',
  errConfirm:'No pudimos confirmar el pago. Si PayPal te cobró, escríbenos por Instagram @resolveil con esta referencia:',
- opts:{analysis:'Pago completo',analysis3:'3 pagos mensuales',ai1:'1 foto',ai5:'5 fotos, mismo estilo'},choose:'Elige una opción',style:'Estilo',chooseStyle:'Elige un estilo…',errStyle:'Elige un estilo para tus fotos.',
+ opts:{analysis:'Pago completo',analysis3:'3 pagos mensuales',ai1:'1 foto',ai5:'5 fotos, mismo estilo'},choose:'Elige una opción',anNote:'Pago completo: tu plan completo de un año de una vez. 3 pagos: cada uno te da 2 meses de tu plan.',style:'Estilo',chooseStyle:'Elige un estilo…',errStyle:'Elige un estilo para tus fotos.',
  styles:{natural:'Retoque natural',illustration:'Ilustración',popart:'Pop art',fantasy:'Fantasía'},
  aiNote:'En el paquete de 5 fotos, todas llevan el mismo estilo. Las ideas con muchos cambios o detalles se cotizan por mensaje.',
  today:'Hoy',partsNote:'Pagas {a} hoy y PayPal cobra lo mismo cada mes, {m} veces más. Sin intereses.',
@@ -55,7 +55,7 @@ he:{k:'תשלום אונליין',dep:'מקדמה: שעה אחת',name:'שם',em
  errNeed:'הוסיפו אימייל או מספר וואטסאפ.',errPhone:'בדקו את מספר הטלפון ואת קידומת המדינה.',errLoad:'התשלום האונליין לא זמין כרגע. שלחו לנו הודעה באינסטגרם ‎@resolveil כדי להזמין.',
  errPay:'התשלום לא עבר ולא חויבתם. נסו שוב או השתמשו בכרטיס אחר.',declined:'הכרטיס נדחה. נסו אמצעי תשלום אחר.',
  errConfirm:'לא הצלחנו לאשר את התשלום. אם PayPal חייבה אתכם, שלחו לנו הודעה באינסטגרם ‎@resolveil עם האסמכתה הזו:',
- opts:{analysis:'תשלום מלא',analysis3:'3 תשלומים חודשיים',ai1:'תמונה אחת',ai5:'5 תמונות, אותו סגנון'},choose:'בחרו אפשרות',style:'סגנון',chooseStyle:'בחרו סגנון…',errStyle:'בחרו סגנון לתמונות שלכם.',
+ opts:{analysis:'תשלום מלא',analysis3:'3 תשלומים חודשיים',ai1:'תמונה אחת',ai5:'5 תמונות, אותו סגנון'},choose:'בחרו אפשרות',anNote:'תשלום מלא: כל תוכנית השנה בבת אחת. 3 תשלומים: כל תשלום נותן לכם חודשיים מהתוכנית.',style:'סגנון',chooseStyle:'בחרו סגנון…',errStyle:'בחרו סגנון לתמונות שלכם.',
  styles:{natural:'ליטוש טבעי',illustration:'איור',popart:'פופ ארט',fantasy:'פנטזיה'},
  aiNote:'בחבילת 5 התמונות כל התמונות מקבלות את אותו סגנון. רעיונות עם הרבה שינויים ופרטים מתומחרים בהודעה.',
  today:'היום',partsNote:'משלמים {a} היום, ו־PayPal מחייבת את אותו סכום כל חודש, עוד {m} פעמים. בלי ריבית.',
@@ -164,7 +164,7 @@ function draw(){
   if(S.group.length>1){
     h+=`<fieldset class="rvp-opts"><legend>${t.choose}</legend>${S.group.map(k=>{const o=ITEMS[k];
       return `<label class="rvp-o"><input type="radio" name="opt" value="${k}"${k===S.item?' checked':''}><span>${t.opts[k]}</span><b dir="ltr">${o.parts?o.parts+' × ':''}${fmt(o.p)}</b></label>`;}).join('')}</fieldset>`;
-    if(it.ai)h+=`<p class="rvp-note">${t.aiNote}</p>`;
+    h+=`<p class="rvp-note">${it.ai?t.aiNote:t.anNote}</p>`;
   }
   if(it.ai)h+=`<label>${t.style}<select name="style" required><option value="">${t.chooseStyle}</option>${STYLES.map(k=>`<option value="${k}"${v.style===k?' selected':''}>${esc(t.styles[k]||STYLE_FIXED[k])}</option>`).join('')}</select></label>`;
   h+=`<label>${t.name}<input name="name" autocomplete="name" maxlength="80" required value="${esc(v.name)}"></label>

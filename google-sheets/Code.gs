@@ -376,7 +376,7 @@ const MAIL = {
         when: {
           session: 'You will get your photos within 3 business days after the session.',
           analysis: 'With the full payment you receive your complete 1-year plan all at once.',
-          analysis3: 'With the monthly payments, you receive each month\'s part of your plan in the first 10 days of the month, so you can apply the style step by step.',
+          analysis3: 'Each of your 3 payments gives you 2 months of your personal plan, so you can dress and present yourself well during that time. We deliver it in the first 10 days of the month of each payment.',
           greenscreen: 'If no editing is needed, you get your material the same day. If the background needs editing, the price depends on the amount of footage and what goes in the background (a plain color costs less than VFX), and we will send you a quote.',
           production: 'Timing and price depend on the hours your production needs. We will look at it together and help you solve each part of it.',
           reels: 'Delivery depends on the amount of material: up to 60 minutes, 3 business days; 60 to 120 minutes, 7 business days; more than 120 minutes, 15 business days. The work is ₪75 per hour.',
@@ -393,7 +393,7 @@ const MAIL = {
         when: {
           session: 'Recibes tus fotos en un máximo de 3 días hábiles después de la sesión.',
           analysis: 'Con el pago completo recibes tu plan completo de un año de una sola vez.',
-          analysis3: 'Con los pagos mensuales, recibes la parte del plan de cada mes en los primeros 10 días del mes, para que vayas aplicando el estilo paso a paso.',
+          analysis3: 'Cada uno de tus 3 pagos te da 2 meses de tu plan personal, para que te vistas y te presentes bien durante ese tiempo. Te lo entregamos en los primeros 10 días del mes de cada pago.',
           greenscreen: 'Si no hace falta edición, te entregamos el material el mismo día. Si hay que editar el fondo, el precio depende de cuánto material sea y de lo que lleve el fondo (un color liso cuesta menos que VFX), y te mandamos una cotización.',
           production: 'Los tiempos y el precio dependen de las horas que necesite tu producción. Lo vemos juntos y te ayudamos a resolver cada parte.',
           reels: 'La entrega depende de cuánto material sea: hasta 60 minutos, 3 días hábiles; de 60 a 120 minutos, 7 días hábiles; más de 120 minutos, 15 días hábiles. El trabajo cuesta ₪75 por hora.',
@@ -410,7 +410,7 @@ const MAIL = {
         when: {
           session: 'התמונות יגיעו אליכם תוך 3 ימי עסקים מהסשן.',
           analysis: 'בתשלום מלא מקבלים את כל תוכנית השנה בבת אחת.',
-          analysis3: 'בתשלומים חודשיים מקבלים את החלק של כל חודש ב־10 הימים הראשונים של החודש, כדי ליישם את הסגנון צעד אחר צעד.',
+          analysis3: 'כל אחד משלושת התשלומים נותן לכם חודשיים מהתוכנית האישית, כדי שתתלבשו ותציגו את עצמכם בצורה הכי טובה לאורך התקופה הזו. אנחנו שולחים אותה ב־10 הימים הראשונים של החודש של כל תשלום.',
           greenscreen: 'אם לא צריך עריכה, מקבלים את החומר באותו יום. אם צריך לערוך את הרקע, המחיר תלוי בכמות החומר ובמה שנכנס לרקע (צבע אחיד זול יותר מ־VFX), ונשלח לכם הצעת מחיר.',
           production: 'הזמנים והמחיר תלויים בשעות שההפקה שלכם צריכה. נבחן את זה יחד ונעזור לכם לפתור כל חלק.',
           reels: 'זמן האספקה תלוי בכמות החומר: עד 60 דקות, 3 ימי עסקים; 60 עד 120 דקות, 7 ימי עסקים; יותר מ־120 דקות, 15 ימי עסקים. העבודה עולה 75 ₪ לשעה.',
