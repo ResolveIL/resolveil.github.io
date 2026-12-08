@@ -48,7 +48,7 @@ const css=`
 .rvs-b:disabled{opacity:.6;cursor:wait}
 .rvs-err{margin:0;color:var(--acc);font-weight:600;font-size:15px}
 .rvs-err:empty{display:none}
-.rvs-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.rvs-hp{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
 .rvs-ok h3{font-size:clamp(28px,3.4vw,40px)}
 .rvs-ok p{margin:0}
 .rvs-code{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
