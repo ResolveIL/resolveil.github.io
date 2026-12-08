@@ -81,8 +81,8 @@ function reply(obj) {
 // The site never decides the price: it only says WHICH service, and the price comes from here.
 const PAY_SHEET = 'Payments';
 const PAY_HEADERS = ['Date', 'Status', 'Order ID', 'Item', 'Amount (ILS)', 'Club code', 'Name', 'Email',
-                     'WhatsApp / phone', 'PayPal payer', 'Capture ID', 'Language', 'Mode'];
-const PCOL = { status: 2, order: 3, item: 4, amount: 5, code: 6, name: 7, email: 8, phone: 9, payer: 10, capture: 11, lang: 12, mode: 13 };
+                     'WhatsApp / phone', 'PayPal payer', 'Capture ID', 'Language', 'Mode', 'Details'];
+const PCOL = { status: 2, order: 3, item: 4, amount: 5, code: 6, name: 7, email: 8, phone: 9, payer: 10, capture: 11, lang: 12, mode: 13, details: 14 };
 const USED_COL = 9;           // 'Code used?' column in Signups
 const CURRENCY = 'ILS';
 const CLUB_OFF = 0.10;        // 10% club discount
@@ -108,8 +108,21 @@ const ITEMS = {
                  name: { en: 'AI photo enhancement: 5 photos, same style', es: 'Mejora de fotos con IA: 5 fotos, mismo estilo', he: 'שיפור תמונות עם AI: 5 תמונות, אותו סגנון' } }
 };
 
-// DELIVERY TIME in business days, shown in the client's email. Leave 0 to not mention it.
-const DELIVERY_DAYS = { session: 0, analysis: 0, analysis3: 0, greenscreen: 0, production: 0, reels: 0, ai1: 0, ai5: 0 };
+// AI styles the client picks when paying. The cut-off names are on purpose (they don't give away the full prompt).
+// Same keys as STYLES in pay.js.
+const STYLES = {
+  natural:      { en: 'Natural touch-up', es: 'Retoque natural', he: 'ליטוש טבעי' },
+  illustration: { en: 'Illustration', es: 'Ilustración', he: 'איור' },
+  popart:       { en: 'Pop art', es: 'Pop art', he: 'פופ ארט' },
+  fantasy:      { en: 'Fantasy', es: 'Fantasía', he: 'פנטזיה' },
+  digital:      'Digital art, digital drawing, lines of differ…',
+  vintage:      'Vintage golden age co…',
+  cyberpunk:    'Cyberpunk aesthetic inspired by Ak…',
+  concept:      'Concept art style inspired by Al…',
+  rembrandt:    'Inspired by Rembrandt and Cara…'
+};
+function styleName(k, lang) { const v = STYLES[k]; return !v ? '' : typeof v === 'string' ? v : v[lang] || v.en; }
+function styleKey(label) { return Object.keys(STYLES).find(k => styleName(k, 'en') === String(label).replace(/^Style: /, '')) || ''; }
 
 function payAction(p) {
   switch (p.action) {
@@ -145,6 +158,11 @@ function payPrepare(p, wantParts) {
   const it = ITEMS[p.item];
   if (!it || !!it.parts !== wantParts) return { error: { ok: false, error: 'item' } };
   if (!p.name || (!p.email && !p.phone)) return { error: { ok: false, error: 'contact' } };
+  let details = '';
+  if (it.kind === 'ai') {
+    if (!STYLES[p.style]) return { error: { ok: false, error: 'style' } };
+    details = 'Style: ' + styleName(p.style, 'en');
+  }
   const code = it.club ? normCode(p.code) : '';
   let amount = it.price;
   if (code) {
@@ -152,7 +170,7 @@ function payPrepare(p, wantParts) {
     if (f.status !== 'ok') return { error: { ok: false, error: 'code', code: f.status } };
     amount = it.price * (1 - CLUB_OFF);
   }
-  return { it: it, code: code, value: money(amount) };
+  return { it: it, code: code, value: money(amount), details: details };
 }
 
 function payCreate(p) {
@@ -162,14 +180,14 @@ function payCreate(p) {
     intent: 'CAPTURE',
     purchase_units: [{
       reference_id: p.item,
-      description: (q.it.name.en + (q.code ? ' (10% club)' : '')).slice(0, 127),
+      description: (q.it.name.en + (q.details ? ' · ' + q.details : '') + (q.code ? ' (10% club)' : '')).slice(0, 127),
       custom_id: q.code || undefined,
       amount: { currency_code: CURRENCY, value: q.value }
     }],
     application_context: { brand_name: 'Resolveil', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW' }
   }, { 'PayPal-Request-Id': Utilities.getUuid() });
   if (r.code >= 300 || !r.json.id) throw new Error('PayPal create ' + r.code + ': ' + r.text.slice(0, 300));
-  addPayRow(p, r.json.id, q.value, q.code);
+  addPayRow(p, r.json.id, q.value, q.code, q.details);
   return { ok: true, id: r.json.id, amount: q.value };
 }
 
@@ -226,7 +244,7 @@ function paySubscribe(p) {
     application_context: { brand_name: 'Resolveil', shipping_preference: 'NO_SHIPPING', user_action: 'SUBSCRIBE_NOW' }
   }, { 'PayPal-Request-Id': Utilities.getUuid() });
   if (r.code >= 300 || !r.json.id) throw new Error('PayPal subscription ' + r.code + ': ' + r.text.slice(0, 300));
-  addPayRow(p, r.json.id, q.value, q.code);
+  addPayRow(p, r.json.id, q.value, q.code, q.details);
   return { ok: true, id: r.json.id, amount: q.value };
 }
 
@@ -297,6 +315,7 @@ function checkSubscriptions() {
   rows.forEach((rec, i) => {
     const it = ITEMS[rec[PCOL.item - 1]], old = String(rec[PCOL.status - 1]);
     if (!it || !it.parts || rec[PCOL.mode - 1] !== env) return;
+    if (old === 'CREATED') return fixCreated(sh, i + 2, rec, it);
     if (!/^(ACTIVE|PAYMENT FAILED|SUSPENDED)/.test(old)) return;
     const s = ppFetch('get', '/v1/billing/subscriptions/' + rec[PCOL.order - 1]).json;
     if (!s.status) return;
@@ -311,6 +330,25 @@ function checkSubscriptions() {
     sh.getRange(i + 2, PCOL.status).setValue(now);
     if (!/^(ACTIVE|PAID)/.test(now)) ownerMail('Resolveil: 3-payment plan needs attention (' + now + ')', rec, now);
   });
+}
+
+// Safety net: the client paid the first payment but closed the page before we heard back.
+function fixCreated(sh, row, rec, it) {
+  const age = Date.now() - new Date(rec[0]).getTime();
+  if (age < 15 * 60 * 1000) return;                                   // may still be paying right now
+  const id = rec[PCOL.order - 1];
+  const s = ppFetch('get', '/v1/billing/subscriptions/' + id).json;
+  if (s.status === 'ACTIVE') {
+    withLock(() => {
+      if (sh.getRange(row, PCOL.status).getValue() !== 'CREATED') return;   // confirmed meanwhile
+      const payer = ((s.subscriber || {}).email_address) || '';
+      sh.getRange(row, PCOL.status).setValue('ACTIVE 1/' + it.parts);
+      sh.getRange(row, PCOL.payer).setValue(clean(payer));
+      afterPayment(rec, 'ACTIVE 1/' + it.parts, money(rec[PCOL.amount - 1]), payer, id);
+    });
+  } else if (age > 2 * 86400000) {
+    sh.getRange(row, PCOL.status).setValue('NOT COMPLETED');          // opened PayPal but never paid
+  }
 }
 
 // Run this ONCE from the editor so checkSubscriptions runs by itself every morning.
@@ -330,28 +368,55 @@ function afterPayment(rec, status, amount, payer, id) {
 
 const MAIL = {
   en: { subj: 'Resolveil: we got your payment', hi: 'Hi {n},', got: 'We received your payment of {a} for: {s}.',
-        ai: 'Next step: send us your photo(s) in full quality, so nothing is lost:\n• WeTransfer (wetransfer.com) to {e}\n• Email to {e} (attached as files, not pasted in the text)\n• Or a Google Drive link shared with {e}\n\nTell us which style you want: natural touch-up, illustration, pop art or fantasy. In the 5-photo package all photos get the same style.\nIf your idea needs many changes or details, message us first and we will send you a quote.',
+        ai: 'Next step: send us your photo(s) in full quality, so nothing is lost:\n• WeTransfer (wetransfer.com) to {e}\n• Email to {e} (attached as files, not pasted in the text)\n• Or a Google Drive link shared with {e}\n\nThe style you chose: “{st}”. In the 5-photo package all photos get this style. If you want to change it, just tell us.\nIf your idea needs many changes or details, message us first and we will send you a quote.',
         session: 'We will contact you soon to set the date and time of your session.',
         deposit: 'This is the 1-hour deposit (₪75) to start planning your project. If we do not reach an agreement, we refund it; if we do the work, it comes off the total. We will contact you soon.',
         analysis: 'We will contact you soon to set the first meeting.',
-        parts: 'This is payment 1 of {p} of {a}. PayPal will charge the next ones automatically, one each month. You can see them in your PayPal account.',
-        days: 'Estimated delivery time: {d} business days.', ref: 'Payment reference: {r}',
+        parts: 'This is payment 1 of {p} ({a} each). PayPal will charge the next ones automatically, one each month. You can see them in your PayPal account.',
+        when: {
+          session: 'You will get your photos within 3 business days after the session.',
+          analysis: 'With the full payment you receive your complete 1-year plan all at once.',
+          analysis3: 'With the monthly payments, you receive each month\'s part of your plan in the first 10 days of the month, so you can apply the style step by step.',
+          greenscreen: 'If no editing is needed, you get your material the same day. If the background needs editing, the price depends on the amount of footage and what goes in the background (a plain color costs less than VFX), and we will send you a quote.',
+          production: 'Timing and price depend on the hours your production needs. We will look at it together and help you solve each part of it.',
+          reels: 'Delivery depends on the amount of material: up to 60 minutes, 3 business days; 60 to 120 minutes, 7 business days; more than 120 minutes, 15 business days. The work is ₪75 per hour.',
+          ai1: 'Delivery: 1 business day after we receive your photo.',
+          ai5: 'Delivery: 3 business days after we receive your 5 photos.' },
+        ref: 'Payment reference: {r}',
         bye: 'Questions? Just reply to this email, or message us on Instagram @resolveil.\n\nResolveil' },
   es: { subj: 'Resolveil: recibimos tu pago', hi: 'Hola, {n}:', got: 'Recibimos tu pago de {a} por: {s}.',
-        ai: 'Siguiente paso: mándanos tu(s) foto(s) en calidad completa, para que no se pierda nada:\n• Por WeTransfer (wetransfer.com) a {e}\n• Por correo a {e} (como archivos adjuntos, no pegadas en el texto)\n• O con un enlace de Google Drive compartido con {e}\n\nDinos qué estilo quieres: retoque natural, ilustración, pop art o fantasía. En el paquete de 5 fotos, todas llevan el mismo estilo.\nSi tu idea necesita muchos cambios o detalles, escríbenos antes y te mandamos una cotización.',
+        ai: 'Siguiente paso: mándanos tu(s) foto(s) en calidad completa, para que no se pierda nada:\n• Por WeTransfer (wetransfer.com) a {e}\n• Por correo a {e} (como archivos adjuntos, no pegadas en el texto)\n• O con un enlace de Google Drive compartido con {e}\n\nEl estilo que elegiste: “{st}”. En el paquete de 5 fotos, todas llevan este estilo. Si lo quieres cambiar, solo dinos.\nSi tu idea necesita muchos cambios o detalles, escríbenos antes y te mandamos una cotización.',
         session: 'Te contactamos pronto para acordar el día y la hora de tu sesión.',
         deposit: 'Este es el depósito de 1 hora (₪75) para empezar a planear tu proyecto. Si no llegamos a un acuerdo, te lo devolvemos; si hacemos el trabajo, se descuenta del total. Te contactamos pronto.',
         analysis: 'Te contactamos pronto para acordar la primera reunión.',
         parts: 'Este es el pago 1 de {p}, de {a} cada uno. PayPal cobrará los siguientes automáticamente, uno cada mes. Los puedes ver en tu cuenta de PayPal.',
-        days: 'Tiempo de entrega estimado: {d} días hábiles.', ref: 'Referencia del pago: {r}',
+        when: {
+          session: 'Recibes tus fotos en un máximo de 3 días hábiles después de la sesión.',
+          analysis: 'Con el pago completo recibes tu plan completo de un año de una sola vez.',
+          analysis3: 'Con los pagos mensuales, recibes la parte del plan de cada mes en los primeros 10 días del mes, para que vayas aplicando el estilo paso a paso.',
+          greenscreen: 'Si no hace falta edición, te entregamos el material el mismo día. Si hay que editar el fondo, el precio depende de cuánto material sea y de lo que lleve el fondo (un color liso cuesta menos que VFX), y te mandamos una cotización.',
+          production: 'Los tiempos y el precio dependen de las horas que necesite tu producción. Lo vemos juntos y te ayudamos a resolver cada parte.',
+          reels: 'La entrega depende de cuánto material sea: hasta 60 minutos, 3 días hábiles; de 60 a 120 minutos, 7 días hábiles; más de 120 minutos, 15 días hábiles. El trabajo cuesta ₪75 por hora.',
+          ai1: 'Entrega: 1 día hábil después de recibir tu foto.',
+          ai5: 'Entrega: 3 días hábiles después de recibir tus 5 fotos.' },
+        ref: 'Referencia del pago: {r}',
         bye: '¿Dudas? Responde a este correo o escríbenos por Instagram @resolveil.\n\nResolveil' },
   he: { subj: 'Resolveil: התשלום שלכם התקבל', hi: 'היי {n},', got: 'קיבלנו את התשלום שלכם בסך {a} עבור: {s}.',
-        ai: 'השלב הבא: שלחו לנו את התמונות באיכות מלאה, כדי ששום דבר לא יאבד:\n• ב־WeTransfer ‏(wetransfer.com) אל {e}\n• במייל אל {e} (כקבצים מצורפים, לא בתוך הטקסט)\n• או בקישור ל־Google Drive ששותף עם {e}\n\nכתבו לנו איזה סגנון אתם רוצים: ליטוש טבעי, איור, פופ ארט או פנטזיה. בחבילת 5 התמונות כל התמונות מקבלות את אותו סגנון.\nאם הרעיון שלכם דורש הרבה שינויים ופרטים, כתבו לנו קודם ונשלח לכם הצעת מחיר.',
+        ai: 'השלב הבא: שלחו לנו את התמונות באיכות מלאה, כדי ששום דבר לא יאבד:\n• ב־WeTransfer ‏(wetransfer.com) אל {e}\n• במייל אל {e} (כקבצים מצורפים, לא בתוך הטקסט)\n• או בקישור ל־Google Drive ששותף עם {e}\n\nהסגנון שבחרתם: ״{st}״. בחבילת 5 התמונות כל התמונות מקבלות את הסגנון הזה. אם תרצו לשנות, פשוט כתבו לנו.\nאם הרעיון שלכם דורש הרבה שינויים ופרטים, כתבו לנו קודם ונשלח לכם הצעת מחיר.',
         session: 'ניצור איתכם קשר בקרוב כדי לקבוע תאריך ושעה לסשן.',
         deposit: 'זו המקדמה של שעה אחת (75 ₪) כדי להתחיל לתכנן את הפרויקט. אם לא נגיע להסכמה נחזיר אותה, ואם נעשה את העבודה היא תקוזז מהסכום הכולל. ניצור איתכם קשר בקרוב.',
         analysis: 'ניצור איתכם קשר בקרוב כדי לקבוע את הפגישה הראשונה.',
         parts: 'זה תשלום 1 מתוך {p}, של {a} כל אחד. PayPal תחייב את הבאים אוטומטית, אחד בכל חודש. אפשר לראות אותם בחשבון ה־PayPal שלכם.',
-        days: 'זמן אספקה משוער: {d} ימי עסקים.', ref: 'מספר אסמכתה: {r}',
+        when: {
+          session: 'התמונות יגיעו אליכם תוך 3 ימי עסקים מהסשן.',
+          analysis: 'בתשלום מלא מקבלים את כל תוכנית השנה בבת אחת.',
+          analysis3: 'בתשלומים חודשיים מקבלים את החלק של כל חודש ב־10 הימים הראשונים של החודש, כדי ליישם את הסגנון צעד אחר צעד.',
+          greenscreen: 'אם לא צריך עריכה, מקבלים את החומר באותו יום. אם צריך לערוך את הרקע, המחיר תלוי בכמות החומר ובמה שנכנס לרקע (צבע אחיד זול יותר מ־VFX), ונשלח לכם הצעת מחיר.',
+          production: 'הזמנים והמחיר תלויים בשעות שההפקה שלכם צריכה. נבחן את זה יחד ונעזור לכם לפתור כל חלק.',
+          reels: 'זמן האספקה תלוי בכמות החומר: עד 60 דקות, 3 ימי עסקים; 60 עד 120 דקות, 7 ימי עסקים; יותר מ־120 דקות, 15 ימי עסקים. העבודה עולה 75 ₪ לשעה.',
+          ai1: 'אספקה: יום עסקים אחד אחרי שנקבל את התמונה.',
+          ai5: 'אספקה: 3 ימי עסקים אחרי שנקבל את 5 התמונות.' },
+        ref: 'מספר אסמכתה: {r}',
         bye: 'שאלות? פשוט השיבו למייל הזה, או שלחו לנו הודעה באינסטגרם ‎@resolveil.\n\nResolveil' }
 };
 
@@ -371,14 +436,14 @@ function clientMail(rec, amount, payer, id) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return;
     const key = rec[PCOL.item - 1], it = ITEMS[key];
     const lang = MAIL[rec[PCOL.lang - 1]] ? rec[PCOL.lang - 1] : 'en', m = MAIL[lang];
-    const a = lang === 'he' ? amount + ' ₪' : '₪' + amount;
+    const n = String(amount).replace(/\.00$/, ''), a = lang === 'he' ? n + ' ₪' : '₪' + n;
     const fill = s => s.replace(/\{n\}/g, String(rec[PCOL.name - 1]).replace(/^'/, '')).replace(/\{a\}/g, a)
       .replace(/\{s\}/g, it.name[lang]).replace(/\{e\}/g, contactEmail()).replace(/\{p\}/g, it.parts || '')
-      .replace(/\{d\}/g, DELIVERY_DAYS[key]).replace(/\{r\}/g, id);
+      .replace(/\{st\}/g, styleName(styleKey(rec[PCOL.details - 1]), lang)).replace(/\{r\}/g, id);
     const parts = [m.hi, m.got];
     if (it.parts) parts.push(m.parts);
     parts.push(m[it.kind]);
-    if (DELIVERY_DAYS[key]) parts.push(m.days);
+    if (m.when[key]) parts.push(m.when[key]);
     parts.push(m.ref, m.bye);
     MailApp.sendEmail({ to: to, subject: m.subj, body: parts.map(fill).join('\n\n'), name: 'Resolveil', replyTo: contactEmail() });
   } catch (err) { console.error(err); }
@@ -396,9 +461,9 @@ function ownerMail(subject, rec, status) {
 }
 
 // ── helpers ──
-function addPayRow(p, id, value, code) {
+function addPayRow(p, id, value, code, details) {
   withLock(() => paySheet().appendRow([new Date(), 'CREATED', id, p.item, Number(value), code,
-    clean(p.name), clean(p.email), clean(p.phone), '', '', clean(p.lang), ppConf().env]));
+    clean(p.name), clean(p.email), clean(p.phone), '', '', clean(p.lang), ppConf().env, details || '']));
 }
 
 function ppConf() {
@@ -450,6 +515,7 @@ function paySheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = ss.getSheetByName(PAY_SHEET) || ss.insertSheet(PAY_SHEET);
   if (sh.getLastRow() === 0) { sh.appendRow(PAY_HEADERS); sh.setFrozenRows(1); }
+  else if (sh.getRange(1, PCOL.details).getValue() !== 'Details') sh.getRange(1, PCOL.details).setValue('Details');
   return sh;
 }
 
