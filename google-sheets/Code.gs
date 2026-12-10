@@ -91,30 +91,30 @@ const CLUB_OFF = 0.10;        // 10% club discount
 // the 10% goes on the final payment. parts: paid in that many monthly payments of `price` (PayPal subscription).
 const ITEMS = {
   session:     { price: 75,  club: true,  kind: 'session',
-                 name: { en: 'Photo session (1 hour)', es: 'Sesión de fotos (1 hora)', he: 'סשן צילום (שעה)' } },
+                 name: { en: 'Photo session (1 hour)', es: 'Sesión de fotos (1 hora)', he: 'סשן צילום (שעה)', ru: 'Фотосессия (1 час)' } },
   analysis:    { price: 600, club: true,  kind: 'analysis',
-                 name: { en: 'Personal image analysis', es: 'Análisis de imagen personal', he: 'ניתוח תדמית אישית' } },
+                 name: { en: 'Personal image analysis', es: 'Análisis de imagen personal', he: 'ניתוח תדמית אישית', ru: 'Персональный анализ имиджа' } },
   analysis3:   { price: 200, club: true,  kind: 'analysis', parts: 3,
-                 name: { en: 'Personal image analysis (3 monthly payments)', es: 'Análisis de imagen personal (3 pagos mensuales)', he: 'ניתוח תדמית אישית (3 תשלומים חודשיים)' } },
+                 name: { en: 'Personal image analysis (3 monthly payments)', es: 'Análisis de imagen personal (3 pagos mensuales)', he: 'ניתוח תדמית אישית (3 תשלומים חודשיים)', ru: 'Персональный анализ имиджа (3 ежемесячных платежа)' } },
   greenscreen: { price: 75,  club: false, kind: 'deposit',
-                 name: { en: 'Green screen set rental: 1 hour deposit', es: 'Renta de set green screen: depósito de 1 hora', he: 'השכרת סט גרין סקרין: מקדמה של שעה' } },
+                 name: { en: 'Green screen set rental: 1 hour deposit', es: 'Renta de set green screen: depósito de 1 hora', he: 'השכרת סט גרין סקרין: מקדמה של שעה', ru: 'Аренда студии с хромакеем: предоплата 1 часа' } },
   production:  { price: 75,  club: false, kind: 'deposit',
-                 name: { en: 'Full production: 1 hour deposit', es: 'Producción completa: depósito de 1 hora', he: 'הפקת צילום מלאה: מקדמה של שעה' } },
+                 name: { en: 'Full production: 1 hour deposit', es: 'Producción completa: depósito de 1 hora', he: 'הפקת צילום מלאה: מקדמה של שעה', ru: 'Полный продакшн: предоплата 1 часа' } },
   reels:       { price: 75,  club: false, kind: 'deposit',
-                 name: { en: 'Reel prep & video editing: 1 hour deposit', es: 'Preparación de reels y edición: depósito de 1 hora', he: 'הכנת רילס ועריכת וידאו: מקדמה של שעה' } },
+                 name: { en: 'Reel prep & video editing: 1 hour deposit', es: 'Preparación de reels y edición: depósito de 1 hora', he: 'הכנת רילס ועריכת וידאו: מקדמה של שעה', ru: 'Подготовка рилсов и монтаж видео: предоплата 1 часа' } },
   ai1:         { price: 30,  club: true,  kind: 'ai',
-                 name: { en: 'AI photo enhancement: 1 photo', es: 'Mejora de fotos con IA: 1 foto', he: 'שיפור תמונות עם AI: תמונה אחת' } },
+                 name: { en: 'AI photo enhancement: 1 photo', es: 'Mejora de fotos con IA: 1 foto', he: 'שיפור תמונות עם AI: תמונה אחת', ru: 'Улучшение фото с ИИ: 1 фото' } },
   ai5:         { price: 120, club: true,  kind: 'ai',
-                 name: { en: 'AI photo enhancement: 5 photos, same style', es: 'Mejora de fotos con IA: 5 fotos, mismo estilo', he: 'שיפור תמונות עם AI: 5 תמונות, אותו סגנון' } }
+                 name: { en: 'AI photo enhancement: 5 photos, same style', es: 'Mejora de fotos con IA: 5 fotos, mismo estilo', he: 'שיפור תמונות עם AI: 5 תמונות, אותו סגנון', ru: 'Улучшение фото с ИИ: 5 фото в одном стиле' } }
 };
 
 // AI styles the client picks when paying. The cut-off names are on purpose (they don't give away the full prompt).
 // Same keys as STYLES in pay.js.
 const STYLES = {
-  natural:      { en: 'Natural touch-up', es: 'Retoque natural', he: 'ליטוש טבעי' },
-  illustration: { en: 'Illustration', es: 'Ilustración', he: 'איור' },
-  popart:       { en: 'Pop art', es: 'Pop art', he: 'פופ ארט' },
-  fantasy:      { en: 'Fantasy', es: 'Fantasía', he: 'פנטזיה' },
+  natural:      { en: 'Natural touch-up', es: 'Retoque natural', he: 'ליטוש טבעי', ru: 'Естественная ретушь' },
+  illustration: { en: 'Illustration', es: 'Ilustración', he: 'איור', ru: 'Иллюстрация' },
+  popart:       { en: 'Pop art', es: 'Pop art', he: 'פופ ארט', ru: 'Поп-арт' },
+  fantasy:      { en: 'Fantasy', es: 'Fantasía', he: 'פנטזיה', ru: 'Фэнтези' },
   digital:      'Digital art, digital drawing, lines of differ…',
   vintage:      'Vintage golden age co…',
   cyberpunk:    'Cyberpunk aesthetic inspired by Ak…',
@@ -417,7 +417,24 @@ const MAIL = {
           ai1: 'אספקה: יום עסקים אחד אחרי שנקבל את התמונה.',
           ai5: 'אספקה: 3 ימי עסקים אחרי שנקבל את 5 התמונות.' },
         ref: 'מספר אסמכתה: {r}',
-        bye: 'שאלות? פשוט השיבו למייל הזה, או שלחו לנו הודעה באינסטגרם ‎@resolveil.\n\nResolveil' }
+        bye: 'שאלות? פשוט השיבו למייל הזה, או שלחו לנו הודעה באינסטגרם ‎@resolveil.\n\nResolveil' },
+  ru: { subj: 'Resolveil: мы получили ваш платёж', hi: 'Здравствуйте, {n}!', got: 'Мы получили ваш платёж на сумму {a} за: {s}.',
+        ai: 'Следующий шаг: пришлите нам фото в полном качестве, чтобы ничего не потерялось:\n• Через WeTransfer (wetransfer.com) на {e}\n• По эл. почте на {e} (вложенными файлами, а не вставленными в текст)\n• Или ссылкой на Google Drive с доступом для {e}\n\nВыбранный вами стиль: «{st}». В пакете из 5 фото все снимки делаются в этом стиле. Если хотите его поменять, просто напишите нам.\nЕсли ваша идея требует много изменений или деталей, сначала напишите нам, и мы пришлём вам расчёт стоимости.',
+        session: 'Мы скоро свяжемся с вами, чтобы согласовать дату и время съёмки.',
+        deposit: 'Это предоплата за 1 час (75 ₪), чтобы начать планировать ваш проект. Если мы не договоримся, мы её вернём; если сделаем работу, она вычитается из итоговой суммы. Мы скоро с вами свяжемся.',
+        analysis: 'Мы скоро свяжемся с вами, чтобы назначить первую встречу.',
+        parts: 'Это платёж 1 из {p}, по {a} каждый. Следующие PayPal спишет автоматически, по одному в месяц. Их можно увидеть в вашем аккаунте PayPal.',
+        when: {
+          session: 'Вы получите фото в течение 3 рабочих дней после съёмки.',
+          analysis: 'При полной оплате вы сразу получаете весь план на год.',
+          analysis3: 'Каждый из 3 платежей даёт вам 2 месяца персонального плана, чтобы в это время вы одевались и выглядели на высоте. Мы присылаем его в первые 10 дней месяца каждого платежа.',
+          greenscreen: 'Если монтаж не нужен, вы получите материал в тот же день. Если нужно обработать фон, цена зависит от объёма материала и того, что будет на фоне (однотонный цвет дешевле, чем VFX), и мы пришлём вам расчёт.',
+          production: 'Сроки и цена зависят от количества часов, которые нужны вашему продакшну. Мы разберём всё вместе и поможем решить каждую часть.',
+          reels: 'Срок зависит от объёма материала: до 60 минут, 3 рабочих дня; от 60 до 120 минут, 7 рабочих дней; больше 120 минут, 15 рабочих дней. Работа стоит 75 ₪ в час.',
+          ai1: 'Срок: 1 рабочий день после получения вашего фото.',
+          ai5: 'Срок: 3 рабочих дня после получения ваших 5 фото.' },
+        ref: 'Номер платежа: {r}',
+        bye: 'Есть вопросы? Просто ответьте на это письмо или напишите нам в Instagram @resolveil.\n\nResolveil' }
 };
 
 function contactEmail() {
@@ -436,9 +453,9 @@ function clientMail(rec, amount, payer, id) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return;
     const key = rec[PCOL.item - 1], it = ITEMS[key];
     const lang = MAIL[rec[PCOL.lang - 1]] ? rec[PCOL.lang - 1] : 'en', m = MAIL[lang];
-    const n = String(amount).replace(/\.00$/, ''), a = lang === 'he' ? n + ' ₪' : '₪' + n;
+    const n = String(amount).replace(/\.00$/, ''), a = lang === 'he' || lang === 'ru' ? n + ' ₪' : '₪' + n;
     const fill = s => s.replace(/\{n\}/g, String(rec[PCOL.name - 1]).replace(/^'/, '')).replace(/\{a\}/g, a)
-      .replace(/\{s\}/g, it.name[lang]).replace(/\{e\}/g, contactEmail()).replace(/\{p\}/g, it.parts || '')
+      .replace(/\{s\}/g, it.name[lang] || it.name.en).replace(/\{e\}/g, contactEmail()).replace(/\{p\}/g, it.parts || '')
       .replace(/\{st\}/g, styleName(styleKey(rec[PCOL.details - 1]), lang)).replace(/\{r\}/g, id);
     const parts = [m.hi, m.got];
     if (it.parts) parts.push(m.parts);

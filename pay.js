@@ -18,7 +18,7 @@ const GROUPS={analysis:['analysis','analysis3'],ai:['ai1','ai5']};
 const STYLES=['natural','illustration','popart','fantasy','digital','vintage','cyberpunk','concept','rembrandt'];
 const STYLE_FIXED={digital:'Digital art, digital drawing, lines of differ…',vintage:'Vintage golden age co…',cyberpunk:'Cyberpunk aesthetic inspired by Ak…',concept:'Concept art style inspired by Al…',rembrandt:'Inspired by Rembrandt and Cara…'};
 const OFF=0.10;
-const LOC={en:'en_US',es:'es_ES',he:'he_IL'};
+const LOC={en:'en_US',es:'es_ES',he:'he_IL',ru:'ru_RU'};
 
 const T={
 en:{k:'Pay online',dep:'Deposit: 1 hour',name:'Name',email:'Email',phone:'WhatsApp / phone',either:'Email or WhatsApp: at least one, so we can set the date with you.',
@@ -62,7 +62,21 @@ he:{k:'תשלום אונליין',dep:'מקדמה: שעה אחת',name:'שם',em
  okT:'התשלום התקבל!',okP:'תודה, {n}. קיבלנו את התשלום שלכם בסך {a}.',okNext:'ניצור איתכם קשר בקרוב כדי לקבוע תאריך.',
  okAI:'השלב הבא: שלחו לנו את התמונות באיכות מלאה ב־WeTransfer, במייל או בקישור ל־Google Drive אל:',
  okParts:'זה תשלום 1 מתוך {p}. PayPal תחייב את הבאים אוטומטית, אחד בכל חודש.',okMail:'שלחנו לכם גם מייל עם הפרטים האלה.',pending:'PayPal עדיין בודקת את התשלום. נעדכן אתכם כשיאושר.',
- ref:'מספר אסמכתה:',close:'סגירה',test:'מצב בדיקה: לא יחויב כסף אמיתי.'}
+ ref:'מספר אסמכתה:',close:'סגירה',test:'מצב בדיקה: לא יחויב כסף אמיתי.'},
+ru:{k:'Оплата онлайн',dep:'Предоплата: 1 час',name:'Имя',email:'Эл. почта',phone:'WhatsApp / телефон',either:'Эл. почта или WhatsApp: хотя бы одно, чтобы мы могли согласовать с вами дату.',
+ code:'Код клуба (необязательно)',apply:'Применить',codeOk:'Клубная скидка 10% применена.',codeBad:'Мы не нашли этот код. Проверьте его и попробуйте ещё раз.',codeUsed:'Этот код уже использован.',codeErr:'Сейчас не удалось проверить код. Попробуйте ещё раз.',
+ codeDep:'Ваш клубный код на 10% действует на итоговый платёж, а не на эту предоплату.',total:'Итого',payWith:'Безопасная оплата через PayPal или картой:',loading:'Загружаем PayPal…',
+ errNeed:'Укажите эл. почту или номер WhatsApp.',errPhone:'Проверьте номер телефона и код страны.',errLoad:'Онлайн-оплата сейчас недоступна. Напишите нам в Instagram @resolveil, чтобы забронировать.',
+ errPay:'Платёж не прошёл, деньги не списаны. Попробуйте ещё раз или используйте другую карту.',declined:'Ваша карта отклонена. Попробуйте другой способ оплаты.',
+ errConfirm:'Нам не удалось подтвердить платёж. Если PayPal списал деньги, напишите нам в Instagram @resolveil и укажите этот номер:',
+ opts:{analysis:'Полная оплата',analysis3:'3 ежемесячных платежа',ai1:'1 фото',ai5:'5 фото в одном стиле'},choose:'Выберите вариант',anNote:'Полная оплата: весь план на год сразу. 3 платежа: каждый даёт вам 2 месяца плана.',style:'Стиль',chooseStyle:'Выберите стиль…',errStyle:'Выберите стиль для ваших фото.',
+ styles:{natural:'Естественная ретушь',illustration:'Иллюстрация',popart:'Поп-арт',fantasy:'Фэнтези'},
+ aiNote:'В пакете из 5 фото все снимки делаются в одном стиле. Идеи с большим количеством изменений или деталей оцениваются отдельно, в сообщениях.',
+ today:'Сегодня',partsNote:'Вы платите {a} сегодня, а PayPal списывает ту же сумму каждый месяц, ещё {m} раза. Без процентов.',
+ okT:'Оплата получена!',okP:'Спасибо, {n}. Мы получили ваш платёж на сумму {a}.',okNext:'Мы скоро свяжемся с вами, чтобы согласовать дату.',
+ okAI:'Следующий шаг: пришлите нам фото в полном качестве через WeTransfer, по эл. почте или ссылкой на Google Drive на адрес:',
+ okParts:'Это платёж 1 из {p}. Следующие PayPal спишет автоматически, по одному в месяц.',okMail:'Мы также отправили вам письмо с этими данными.',pending:'PayPal ещё проверяет этот платёж. Мы сообщим вам, когда он пройдёт.',
+ ref:'Номер платежа:',close:'Закрыть',test:'Тестовый режим: реальные деньги не списываются.'}
 };
 
 const css=`
@@ -107,7 +121,7 @@ let S=null; // current checkout: {item,title,vals,code,codeState,amount,done,err
 let cfg=null,cfgP=null;const sdk={};
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=n=>{const v=Number(n),s=v%1?v.toFixed(2):String(v);return L==='he'?s+' ₪':'₪'+s;};
+const fmt=n=>{const v=Number(n),s=v%1?v.toFixed(2):String(v);return L==='he'||L==='ru'?s+' ₪':'₪'+s;};
 const normCode=s=>{s=String(s||'').toUpperCase().replace(/\s+/g,'');return /^RV[A-Z0-9]{6}$/.test(s)?'RV-'+s.slice(2):s;};
 const endpoint=()=>(window.RVSignup&&RVSignup.endpoint)||'';
 const post=o=>fetch(endpoint(),{method:'POST',body:new URLSearchParams(o)}).then(r=>r.json());

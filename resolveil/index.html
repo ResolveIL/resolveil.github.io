@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Resolveil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: editorial, calm, a photographer's printed lookbook — in Hebrew, English and Spanish
    IDEA: a magazine issue — each tab is a section of the issue
@@ -17,24 +17,24 @@
 --soft:light-dark(#5E524C,#B9AE9C);--acc:light-dark(#812D40,#D98A99);--accbg:#812D40;--line:light-dark(#BFAA8C,#3A3B42);--card:light-dark(#F3ECDD,#1D1E24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Assistant",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Assistant","PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Frank Ruhl Libre","PT Serif",Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
 a{color:inherit}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .mast{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;padding:12px max(5vw,16px)}
-.logo{font:900 28px/1 "Frank Ruhl Libre",serif;text-decoration:none;color:var(--acc)}
+.logo{font:900 28px/1 "Frank Ruhl Libre","PT Serif",serif;text-decoration:none;color:var(--acc)}
 nav{display:flex;gap:6px;flex-wrap:wrap}
 nav a{text-decoration:none;font-weight:600;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:4px;color:var(--soft)}
 nav a[aria-current=page]{background:var(--accbg);color:#F3ECDD}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.lang button{min-width:44px;min-height:40px;border:0;background:none;color:var(--soft);font:700 14px "Assistant",sans-serif;cursor:pointer;padding:0 10px}
+.lang button{min-width:44px;min-height:40px;border:0;background:none;color:var(--soft);font:700 14px "Assistant","PT Sans",sans-serif;cursor:pointer;padding:0 10px}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 nav a:focus-visible,.btn:focus-visible,.lang button:focus-visible,.th:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(44px,7vw,84px);font-weight:900}
-.hero .lead{font:500 clamp(22px,2.6vw,30px)/1.25 "Frank Ruhl Libre",serif;margin:18px 0 10px}
+.hero .lead{font:500 clamp(22px,2.6vw,30px)/1.25 "Frank Ruhl Libre","PT Serif",serif;margin:18px 0 10px}
 .hero p{color:var(--soft);max-width:34em;margin:0 0 24px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:4px;font-weight:700;text-decoration:none;border:1.5px solid var(--accbg)}
@@ -54,8 +54,8 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 .gal button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .lb{position:fixed;inset:0;z-index:20;background:rgba(22,23,27,.94);display:none;align-items:center;justify-content:center;padding:16px}
 .lb.on{display:flex}.lb img{max-width:100%;max-height:88vh;object-fit:contain}
-.lb button{position:absolute;top:12px;inset-inline-end:12px;min-width:44px;min-height:44px;border:0;border-radius:4px;background:#E8DDC7;color:#2A2321;font:700 20px "Assistant",sans-serif;cursor:pointer}
-.sub{font:700 clamp(26px,3.4vw,38px) "Frank Ruhl Libre",serif;margin:48px 0 18px}
+.lb button{position:absolute;top:12px;inset-inline-end:12px;min-width:44px;min-height:44px;border:0;border-radius:4px;background:#E8DDC7;color:#2A2321;font:700 20px "Assistant","PT Sans",sans-serif;cursor:pointer}
+.sub{font:700 clamp(26px,3.4vw,38px) "Frank Ruhl Libre","PT Serif",serif;margin:48px 0 18px}
 .vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .vid{display:flex;flex-direction:column;text-decoration:none;background:var(--card);border:1px solid var(--line)}
 .vid:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
@@ -87,7 +87,7 @@ button.th{display:block;width:100%;border:0;padding:0;margin:0;cursor:pointer;fo
 .card p{margin:0;color:var(--soft)}
 .card ul{margin:0;padding-inline-start:18px;color:var(--soft);font-size:15px}
 .price{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
-.price b{font:700 22px "Frank Ruhl Libre",serif;white-space:nowrap}
+.price b{font:700 22px "Frank Ruhl Libre","PT Serif",serif;white-space:nowrap}
 .price span{font-size:14px;color:var(--soft)}
 .tag{align-self:flex-start;font-size:13px;font-weight:700;color:var(--acc);border:1px solid var(--acc);padding:2px 10px;border-radius:999px}
 .card .btns .btn{flex:1 1 140px;min-height:44px;padding:0 14px;font-size:15px}
@@ -139,6 +139,7 @@ footer a{color:#F3ECDD}
       <button type="button" data-l="he" lang="he">עב</button>
       <button type="button" data-l="en" lang="en">EN</button>
       <button type="button" data-l="es" lang="es">ES</button>
+      <button type="button" data-l="ru" lang="ru">РУ</button>
     </div>
   </div>
 </header>
@@ -232,7 +233,17 @@ es:{dir:'ltr',navH:'Destacados',navS:'Servicios y precios',navN:'Lo nuevo en red
   {t:'Preparación de reels y edición de video',d:'¿Tienes mucho material y no sabes por dónde empezar? Nosotros preparamos el material, tú sigues creando.',i:['Corte de clips y de partes que sobran','Orden y organización del material','Selección de los mejores clips','Preparación de videos para seguir editando','Edición'],p:'₪75',pn:'por hora',dep:1},
   {t:'Mejora de fotos con IA',d:'Desde un retoque natural hasta ilustración o fantasía: tú eliges el estilo.',i:['Iluminación, nitidez y retoque de piel','Más resolución','Estilos creativos: ilustración, pop art, fantasía'],p:'Desde ₪30',pn:'por foto',ba:'ia',bav:['Ilustración','Pop art','Fantasía'],x:'Paquete: 5 fotos por ₪120'},
   {t:'Producción de eventos y logística',d:'Soluciones logísticas para producciones y eventos complejos, de principio a fin.',i:['Planeación','Proveedores y lugar','Coordinación el día del evento'],p:'',pn:'Detalles próximamente',soon:1,ex:['p26','p28','p27']}],
- vids:[['Cover · Infinity','Cover de Taylor Swift. Grabamos a toda la banda y produjimos la versión acústica.'],['Evento · El más visto','Grabamos la convención: el cosplay, la gente y la energía del lugar.'],['Canción original','Producción completa: nos encargamos de la dirección de arte y la escenografía.'],['Canción original','Bajo nuestra ala: participamos en la grabación y la producción, asesoramos la edición e hicimos la corrección de color.']]}
+ vids:[['Cover · Infinity','Cover de Taylor Swift. Grabamos a toda la banda y produjimos la versión acústica.'],['Evento · El más visto','Grabamos la convención: el cosplay, la gente y la energía del lugar.'],['Canción original','Producción completa: nos encargamos de la dirección de arte y la escenografía.'],['Canción original','Bajo nuestra ala: participamos en la grabación y la producción, asesoramos la edición e hicimos la corrección de color.']]},
+ru:{dir:'ltr',navH:'Избранное',navS:'Услуги и цены',navN:'Новое в соцсетях',lead:'Превращаем моменты, идеи и людей в реальность.',intro:'Фотография, которая раскрывает историю каждого человека, и продакшн, который берёт на себя всё остальное: от идеи и локации до финального кадра.',book:'Записаться на съёмку в сообщениях',toServices:'Услуги и цены',cap:'Из студии Resolveil',heroAlt:'Студийное фото: модель в красном пиджаке с пайетками на табурете, со светом и отражателем',hlNote:'Видео, которые мы помогли создать.',navG:'Галерея',galNote:'Портреты, эдиториал, концептуальные съёмки, семья, мероприятия и клипы.',toGal:'Смотреть всю галерею →',cats:[['Портреты','Каждый человек и его история.'],['Эдиториал','Обложки, персонажи и целые миры в одном кадре.'],['Концептуальные съёмки','Декорации, стайлинг и история в одном кадре.'],['Семья','Камерные съёмки дома и с вашими близкими.'],['Мероприятия','Фестивали, концерты и встречи: настоящие моменты дня.'],['Музыка и видео','Закулисье и кадры из клипов.']],portfolio:'Портфолио',payNote:'Ссылки на оплату скоро появятся. А пока напишите нам, и мы ответим.',igBtn:'Наш Instagram',landing:'Страница избранного',more:'Ещё от нас:',watch:'Смотреть на YouTube',play:'Воспроизвести видео',paySoon:'Оплата скоро',pay:'Оплатить онлайн',payDep:'Внести предоплату',details:'Подробнее в сообщениях',soon:'Скоро',addT:'Дополнительно, за отдельную плату',addD:'Консультация и стайлинг · Макияж · Укладка · Одежда и покупка вещей. Не входят в стоимость. Напишите нам, чтобы узнать подробности.',zoom:'Увеличить фото',baB:'До',baA:'После',baHov:'Наведите курсор, чтобы увидеть результат',baTap:'Нажмите, чтобы увидеть результат',baAlt:'До и после: исходное фото и улучшенное фото',baOrig:'Оригинал',photoAlt:'Фото из портфолио Resolveil',exAlt:'Пример нашей работы',close:'Закрыть',dep:'Бронь: оплата 1 часа (75 ₪). Если мы не договоримся, вернём деньги; если сделаем работу, сумма вычитается из итоговой. Клубная скидка 10% применяется к итоговому платежу.',club:'Присоединяйтесь к списку и получите скидку 10% на первый заказ →',
+ services:[
+  {t:'Фотосессия',d:'Персональная съёмка с полной режиссурой. Не знаете точно, чего хотите? Приходите, попробуем разное и найдём вместе.',i:['Час профессиональной съёмки','Режиссура на протяжении всей съёмки','Вы выбираете понравившиеся фото'],x:'Обработка выбранных фото: от 30 ₪ за фото',p:'75 ₪',pn:'в час, без препродакшна'},
+  {t:'Персональный анализ имиджа',d:'Хотите начать строить своё присутствие в сети? Мы поможем вам выглядеть выигрышно, профессионально и последовательно.',i:['Анализ вашего образа и личного присутствия','Анализ профиля и соцсетей','Подбор цветов и личного стиля','Рекомендации по фото и контенту','Советы по одежде и стилю','Создание вашего личного визуального направления'],p:'600 ₪',pn:'Персональный план на год',x:'Или 3 ежемесячных платежа по 200 ₪ без процентов',ex:['p35','p36','p37']},
+  {t:'Аренда студии с хромакеем',d:'Нужно где снимать? Готовая площадка с зелёной стеной (хромакеем) и светом.',i:['Стена с хромакеем','Пространство для съёмки','Место для создания контента','Почасовая аренда'],p:'От 75 ₪',pn:'в час',dep:1,ba:'gs'},
+  {t:'Полный продакшн',d:'Нужно больше, чем просто студия? Есть идея для видео? Мы поможем превратить её в настоящую съёмку.',i:['Съёмка','Свет','Хромакей','Режиссура на съёмке','Производство рилсов и контента'],p:'',pn:'Цена зависит от продакшна и ваших задач',dep:1},
+  {t:'Подготовка рилсов и монтаж видео',d:'Много отснятого материала и непонятно, с чего начать? Мы подготовим материал, а вы продолжайте творить.',i:['Нарезка клипов и удаление лишнего','Сортировка и организация исходников','Отбор подходящих фрагментов','Подготовка видео к дальнейшему монтажу','Монтаж'],p:'75 ₪',pn:'в час',dep:1},
+  {t:'Улучшение фото с ИИ',d:'От естественной ретуши до иллюстрации или фэнтези: стиль выбираете вы.',i:['Свет, резкость и ретушь кожи','Более высокое разрешение','Творческие стили: иллюстрация, поп-арт, фэнтези'],p:'От 30 ₪',pn:'за фото',ba:'ia',bav:['Иллюстрация','Поп-арт','Фэнтези'],x:'Пакет: 5 фото за 120 ₪'},
+  {t:'Организация мероприятий и логистика',d:'Логистические решения для сложных продакшнов и мероприятий, от начала до конца.',i:['Планирование','Подрядчики и площадка','Координация в день мероприятия'],p:'',pn:'Подробности скоро',soon:1,ex:['p26','p28','p27']}],
+ vids:[['Кавер · Infinity','Кавер на песню Тейлор Свифт. Мы сняли всю группу и спродюсировали акустическую версию.'],['Событие · Самое просматриваемое','Мы сняли конвент: косплей, публику и энергию площадки.'],['Оригинальная песня','Полный продакшн: мы отвечали за арт-дирекшн и оформление съёмочной площадки.'],['Оригинальная песня','Под нашим крылом: мы участвовали в съёмке и продакшне, курировали монтаж и сделали цветокоррекцию.']]}
 };
 const VID=[
  {u:'https://www.youtube.com/watch?v=vP5qU6da80o',img:'v1',t:'Blank Space'},

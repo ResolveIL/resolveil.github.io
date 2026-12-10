@@ -1,11 +1,11 @@
-# Resolveil — sitio web (hebreo · English · español)
+# Resolveil — sitio web (hebreo · English · español · ruso)
 
 - `index.html` → LANDING de highlights (bio + videos). Es la entrada principal.
 - `resolveil/index.html` → la página completa de Resolveil (highlights, servicios y precios, redes).
 - `club/index.html` → página para el link de la bio de Instagram: "únete a la lista y obtén 10%".
 - El formulario de 10% aparece en las 3 páginas. Su código está en `signup.js` y se guarda en Google Sheets.
-- Las dos tienen botón de idioma (עב / EN / ES) y se enlazan entre sí.
-- Para mandar un link en un idioma: agrega `?lang=he`, `?lang=en` o `?lang=es` al final.
+- Las dos tienen botón de idioma (עב / EN / ES / РУ) y se enlazan entre sí.
+- Para mandar un link en un idioma: agrega `?lang=he`, `?lang=en`, `?lang=es` o `?lang=ru` al final.
 
 ## Cómo publicarlo con Claude Code
 Abre Claude Code en esta carpeta y pégale:

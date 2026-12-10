@@ -49,6 +49,7 @@ footer a{color:#F3ECDD}
     <button type="button" data-l="en" lang="en">EN</button>
     <button type="button" data-l="es" lang="es">ES</button>
     <button type="button" data-l="he" lang="he">עב</button>
+    <button type="button" data-l="ru" lang="ru">РУ</button>
   </div>
 </header>
 
@@ -89,7 +90,9 @@ en:{dir:'ltr',whyT:'Why join',toHl:'See our work',toSv:'Services & prices',photo
 es:{dir:'ltr',whyT:'Por qué unirte',toHl:'Mira nuestro trabajo',toSv:'Servicios y precios',photo:'Foto del portafolio de Resolveil',
  perks:[['10% menos','En tu primera sesión o servicio, el que quieras.'],['Antes que nadie','Entérate de las fechas libres antes de que las publiquemos.'],['Servicios nuevos','Sé de los primeros en probar lo que lancemos.']]},
 he:{dir:'rtl',whyT:'למה להצטרף',toHl:'לעבודות שלנו',toSv:'לשירותים ולמחירים',photo:'צילום מתיק העבודות של Resolveil',
- perks:[['10% הנחה','על הסשן או השירות הראשון, איזה שתבחרו.'],['גישה ראשונה','תשמעו על תאריכים פנויים לפני שנפרסם אותם.'],['שירותים חדשים','תהיו הראשונים לנסות את מה שנשיק בהמשך.']]}
+ perks:[['10% הנחה','על הסשן או השירות הראשון, איזה שתבחרו.'],['גישה ראשונה','תשמעו על תאריכים פנויים לפני שנפרסם אותם.'],['שירותים חדשים','תהיו הראשונים לנסות את מה שנשיק בהמשך.']]},
+ru:{dir:'ltr',whyT:'Зачем вступать',toHl:'Наши работы',toSv:'Услуги и цены',photo:'Фото из портфолио Resolveil',
+ perks:[['Скидка 10%','На первую фотосессию или услугу, любую на выбор.'],['Раньше всех','Узнавайте о свободных датах до того, как мы их опубликуем.'],['Новые услуги','Первыми пробуйте то, что мы запустим дальше.']]}
 };
 function pick(){
   let q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}

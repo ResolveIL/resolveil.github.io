@@ -33,7 +33,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 .hero h1{font-size:clamp(56px,11vw,148px);font-weight:800;letter-spacing:-1px}
 .hero h1 span{display:block}
 .hero h1 em{font-style:normal;color:var(--acc);display:block}
-:root[lang=es] .hero h1 em{font-size:.8em}
+:root[lang=es] .hero h1 em,:root[lang=ru] .hero h1 em{font-size:.8em}
 .bio{font-size:clamp(19px,2vw,23px);line-height:1.45;margin:0 0 24px;max-width:30em}
 .ctas{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;background:var(--g);color:#F3ECDD;font:600 17px var(--hd);text-decoration:none;border:2px solid var(--g)}
@@ -91,6 +91,7 @@ footer a{color:#F3ECDD}
       <button type="button" data-l="en" lang="en">EN</button>
       <button type="button" data-l="es" lang="es">ES</button>
       <button type="button" data-l="he" lang="he">עב</button>
+      <button type="button" data-l="ru" lang="ru">РУ</button>
     </div>
   </div>
 </header>
@@ -140,7 +141,9 @@ en:{dir:'ltr',hl:'highlights',bio:'Photographer and musician who has dedicated 1
 es:{dir:'ltr',hl:'destacados',bio:'Fotógrafo y músico que ha dedicado 13 años de su vida a las bellas artes y a ayudar a otras personas a capturarse a sí mismas y a sus sentimientos.',book:'Contrátanos para tu noche',services:'Ver servicios y precios',note:'Escríbenos por Instagram: @resolveil',watchT:'Mira el trabajo',watchP:'Videos que grabamos y produjimos.',watch:'Ver en YouTube',play:'Reproducir video',igT:'En Instagram',igBtn:'Síguenos en @resolveil',club:'Únete a la lista y obtén 10% en tu primera reserva →',
  v:[['Cover · Infinity','Cover de Taylor Swift. Grabamos a toda la banda y produjimos la versión acústica.'],['Evento · El más visto','Grabamos la convención: el cosplay, la gente y la energía del lugar.'],['Canción original','Producción completa: nos encargamos de la dirección de arte y la escenografía.'],['Canción original','Bajo nuestra ala: participamos en la grabación y la producción, asesoramos la edición e hicimos la corrección de color.']]},
 he:{dir:'rtl',hl:'הייליטס',bio:'צלם ומוזיקאי שהקדיש 13 שנים מחייו לאמנויות היפות, ולעזור לאנשים אחרים לתעד את עצמם ואת הרגשות שלהם.',book:'הזמינו אותנו לערב שלכם',services:'לשירותים ולמחירים',note:'שלחו לנו הודעה באינסטגרם: @resolveil',watchT:'צפו בעבודות',watchP:'סרטונים שצילמנו והפקנו.',watch:'צפו ביוטיוב',play:'הפעלת הסרטון',igT:'באינסטגרם',igBtn:'עקבו אחרי @resolveil',club:'הצטרפו לרשימה וקבלו 10% הנחה על ההזמנה הראשונה ←',
- v:[['קאבר · Infinity','קאבר לשיר של טיילור סוויפט: צילמנו את כל הלהקה והפקנו את הגרסה האקוסטית.'],['אירוע · הנצפה ביותר','צילמנו את הכנס: הקוספליי, הקהל והאנרגיה של הרחבה.'],['שיר מקורי','הפקה מלאה: אחראים על הארט דיירקשן ועיצוב הסט.'],['שיר מקורי','בחסותנו: לקחנו חלק בצילום ובהפקה, ליווינו את העריכה וביצענו את תיקון הצבע.']]}
+ v:[['קאבר · Infinity','קאבר לשיר של טיילור סוויפט: צילמנו את כל הלהקה והפקנו את הגרסה האקוסטית.'],['אירוע · הנצפה ביותר','צילמנו את הכנס: הקוספליי, הקהל והאנרגיה של הרחבה.'],['שיר מקורי','הפקה מלאה: אחראים על הארט דיירקשן ועיצוב הסט.'],['שיר מקורי','בחסותנו: לקחנו חלק בצילום ובהפקה, ליווינו את העריכה וביצענו את תיקון הצבע.']]},
+ru:{dir:'ltr',hl:'избранное',bio:'Фотограф и музыкант, который посвятил 13 лет жизни изобразительному искусству и тому, чтобы помогать людям запечатлеть себя и свои чувства.',book:'Пригласите нас на ваш вечер',services:'Услуги и цены',note:'Пишите нам в Instagram: @resolveil',watchT:'Смотрите наши работы',watchP:'Видео, которые мы сняли, записали и спродюсировали.',watch:'Смотреть на YouTube',play:'Воспроизвести видео',igT:'В Instagram',igBtn:'Подписаться на @resolveil',club:'Присоединяйтесь к списку и получите скидку 10% на первый заказ →',
+ v:[['Кавер · Infinity','Кавер на песню Тейлор Свифт. Мы сняли всю группу и спродюсировали акустическую версию.'],['Событие · Самое просматриваемое','Мы сняли конвент: косплей, публику и энергию площадки.'],['Оригинальная песня','Полный продакшн: мы отвечали за арт-дирекшн и оформление съёмочной площадки.'],['Оригинальная песня','Под нашим крылом: мы участвовали в съёмке и продакшне, курировали монтаж и сделали цветокоррекцию.']]}
 };
 const VID=[
  {u:'https://www.youtube.com/watch?v=vP5qU6da80o',img:'v1',t:'Blank Space',w:1280,h:1254},
