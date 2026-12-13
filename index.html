@@ -111,6 +111,8 @@ footer a{color:#F3ECDD}
   </div>
 </section>
 
+<section class="band rvc-ban" id="askBan" aria-label="Questions"></section>
+
 <main class="band" style="padding-top:0">
   <div class="wrap">
     <div class="sh"><h2 data-t="watchT"></h2><p data-t="watchP"></p></div>
@@ -132,6 +134,7 @@ footer a{color:#F3ECDD}
 </footer>
 
 <script src="signup.js"></script>
+<script src="contact.js"></script>
 <script>
 {
 const MAIN='resolveil/';
@@ -172,8 +175,9 @@ box.addEventListener('click',e=>{
   b.closest('.v').classList.add('on');b.replaceWith(d);
 });
 RVSignup.mount(document.getElementById('signup'),'highlights');
+RVContact.banner(document.getElementById('askBan'),()=>MAIN+(MAIN.startsWith('http')?'':'?lang='+L)+'#contact');
 function render(){
-  const t=T[L];RVSignup.setLang(L);
+  const t=T[L];RVSignup.setLang(L);RVContact.setLang(L);
   document.documentElement.lang=L;document.documentElement.dir=t.dir;
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t[e.dataset.t]});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));

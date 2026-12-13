@@ -33,6 +33,16 @@ Abre Claude Code en esta carpeta y pégale:
 - Cuando alguien te dé su código, búscalo en la hoja (Ctrl + F) y marca **Code used?** para que no se use dos veces.
 - Si después cambias `Code.gs`, usa **Implementar → Administrar implementaciones → Editar → Nueva versión** para que la URL siga siendo la misma.
 
+## Preguntas y cotizaciones (formulario de contacto)
+- Pestaña **Contacto** en `resolveil/index.html`, y un anuncio grande ("¿Tienes una pregunta o quieres cotizar?") en esa página y en la de destacados. El código está en `contact.js`.
+- El botón **Preguntar o cotizar** de cada tarjeta de servicios abre el formulario con ese servicio ya elegido.
+- Según el servicio, el formulario pregunta el tamaño del proyecto. Por ejemplo, en green screen pregunta horas, personas a cuadro, equipo y fecha. Las preguntas de cada servicio están en `FIELDS` y la lista de equipo en `EQUIP_EN` (más `equipO` en cada idioma).
+- Al enviar:
+  - El mensaje queda en la pestaña **Messages** de la hoja. En **Status** puedes escribir `ANSWERED` cuando contestes.
+  - Te llega un correo con todo. Si le das **Responder**, le contestas directo a la persona; si no dejó correo, trae el enlace a su WhatsApp.
+  - La persona recibe al instante su código RV- del 10% en pantalla y, si dejó correo, también por correo con una copia de su mensaje. Queda en **Signups** como cualquier registro del club. La columna **Consent** dice si aceptó recibir ofertas (`yes`) o solo hizo una pregunta (`no`).
+- Cada correo o teléfono puede mandar como máximo 5 mensajes por hora, para evitar spam.
+
 ## Pagos en línea con PayPal (en shekels)
 Los botones **Pagar en línea / Pagar el depósito** de las tarjetas de servicios abren una ventana de pago (`pay.js`).
 El precio real lo decide `google-sheets/Code.gs` (lista `ITEMS`), nunca la página: nadie puede cambiar el precio desde el navegador.

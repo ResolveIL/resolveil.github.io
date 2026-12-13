@@ -6,6 +6,10 @@ const COL = { email: 3, phone: 4, code: 10 };   // column numbers (A = 1)
 
 function doPost(e) {
   const p = (e && e.parameter) || {};
+  if (p.action === 'contact') {         // questions & quotes form (see the CONTACT part below)
+    try { return reply(contact(p)); }
+    catch (err) { console.error(err); return reply({ ok: false, error: 'server' }); }
+  }
   if (p.action) {                       // PayPal checkout (see the PAYPAL part below)
     try { return reply(payAction(p)); }
     catch (err) { console.error(err); return reply({ ok: false, error: 'server' }); }
@@ -105,6 +109,108 @@ function clean(s) {
 
 function reply(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// ───────────────────────── CONTACT (questions & quotes) ─────────────────────────
+// Each message is a row in the "Messages" tab. You get an email you can answer with "Reply"
+// (it goes straight to the client), and the client gets their 10% club code right away.
+// In the Status column you can write ANSWERED when you reply, to keep track.
+const MSG_SHEET = 'Messages';
+const MSG_HEADERS = ['Date', 'Status', 'Name', 'Email', 'WhatsApp / phone', 'Topic', 'Project size', 'Message', 'Language', 'Club code', 'Offers OK?', 'Page'];
+const MSG_LIMIT = 5;          // most messages from the same email/phone per hour (stops floods)
+
+function contact(p) {
+  if (p.website) return { ok: true, code: makeCode() };                 // spam bot: nothing saved
+  const msg = String(p.msg || '').trim();
+  if (!p.name || (!p.email && !p.phone) || msg.length < 3) return { ok: false, error: 'contact' };
+
+  const who = String(p.email || '').trim().toLowerCase() || digits(p.phone);
+  const cache = CacheService.getScriptCache(), ckey = 'msgs:' + who.slice(0, 200);
+  const sent = Number(cache.get(ckey) || 0);
+  if (sent >= MSG_LIMIT) return { ok: false, error: 'many' };
+  cache.put(ckey, String(sent + 1), 3600);
+
+  // Same club code as the sign-up form: new people are added to Signups, people already there keep theirs.
+  const club = signUp({ name: p.name, email: p.email, phone: p.phone, interest: p.topic, lang: p.lang,
+                        page: 'contact form', consent: p.consent });
+
+  withLock(() => msgSheet().appendRow([new Date(), 'NEW', clean(p.name), clean(p.email), clean(p.phone), clean(p.topic),
+    clean(p.details), cleanLong(msg), clean(p.lang), club.code, p.consent === 'yes' ? 'yes' : 'no', clean(p.page)]));
+
+  ownerContactMail(p, msg, club.code);
+  const mailed = contactMail(p, msg, club.code);
+  return { ok: true, code: club.code, existing: !!club.existing, mailed: mailed };
+}
+
+function msgSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(MSG_SHEET) || ss.insertSheet(MSG_SHEET);
+  if (sh.getLastRow() === 0) { sh.appendRow(MSG_HEADERS); sh.setFrozenRows(1); }
+  return sh;
+}
+
+// Longer text (the message itself), also protected from being read as a formula.
+function cleanLong(s) {
+  s = String(s || '').trim().slice(0, 2000);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function validEmail(s) { return /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(String(s || '').trim()); }
+
+// To you: everything about the message. "Reply" answers the client directly.
+function ownerContactMail(p, msg, code) {
+  try {
+    const to = Session.getEffectiveUser().getEmail();
+    if (!to || MailApp.getRemainingDailyQuota() < 1) return;
+    const wa = digits(p.phone);
+    const lines = [
+      'Nuevo mensaje desde la página de Resolveil.', '',
+      'Nombre: ' + p.name,
+      'Correo: ' + (p.email || '—'),
+      'WhatsApp / teléfono: ' + (p.phone || '—') + (wa.length >= 8 ? '  →  https://wa.me/' + wa : ''),
+      'Tema: ' + (p.topic || '—'),
+      'Tamaño del proyecto: ' + (p.details || '—'),
+      'Idioma: ' + (p.lang || '—'),
+      'Código del club que recibió: ' + code,
+      'Acepta ofertas: ' + (p.consent === 'yes' ? 'sí' : 'no'), '',
+      'Mensaje:', msg, '',
+      validEmail(p.email) ? 'Para contestar, solo dale "Responder" a este correo: le llega directo a esta persona.'
+                          : 'No dejó correo: contéstale por WhatsApp con el enlace de arriba.',
+      'Todos los mensajes están en la pestaña "Messages" de la hoja.'
+    ];
+    const opt = { name: 'Resolveil (página)' };
+    if (validEmail(p.email)) opt.replyTo = String(p.email).trim();
+    MailApp.sendEmail(to, 'Resolveil: nueva pregunta' + (p.topic ? ' · ' + String(p.topic).slice(0, 60) : '') + ' · ' + String(p.name).slice(0, 60),
+                      lines.join('\n'), opt);
+  } catch (err) { console.error(err); }
+}
+
+// To the client: we got your message + a copy of it + their 10% code.
+const CONTACT_MAIL = {
+  en: { subj: 'Resolveil: we got your message',
+        body: 'Hi {n}!\n\nThanks for writing to us. We got your message and will reply soon, by email or WhatsApp.\n\nYour message:\n{m}\n\nYour personal code for 10% off your first booking:\n\n{c}\n\nUse it after we reply, when you book or pay. On deposits, the 10% comes off the final payment. It is only for you and works once.\n\nServices and prices: {u}\n\nWant to add something? Just reply to this email.\n\nResolveil' },
+  es: { subj: 'Resolveil: recibimos tu mensaje',
+        body: '¡Hola, {n}!\n\nGracias por escribirnos. Recibimos tu mensaje y te respondemos pronto, por correo o WhatsApp.\n\nTu mensaje:\n{m}\n\nTu código personal para 10% de descuento en tu primera reserva:\n\n{c}\n\nÚsalo cuando te respondamos, al reservar o pagar. En los depósitos, el 10% se descuenta del pago final. Es solo tuyo y sirve una vez.\n\nServicios y precios: {u}\n\n¿Quieres agregar algo? Responde a este correo.\n\nResolveil' },
+  he: { subj: 'Resolveil: ההודעה שלכם התקבלה',
+        body: 'היי {n}!\n\nתודה שכתבתם לנו. קיבלנו את ההודעה ונענה לכם בקרוב, במייל או בוואטסאפ.\n\nההודעה שלכם:\n{m}\n\nהקוד האישי שלכם ל־10% הנחה על ההזמנה הראשונה:\n\n{c}\n\nהשתמשו בו אחרי שנענה לכם, בהזמנה או בתשלום. במקדמות, ה־10% יורדים מהתשלום הסופי. הקוד שלכם בלבד ולשימוש חד־פעמי.\n\nשירותים ומחירים: {u}\n\nרוצים להוסיף משהו? פשוט השיבו למייל הזה.\n\nResolveil' },
+  ru: { subj: 'Resolveil: мы получили ваше сообщение',
+        body: 'Здравствуйте, {n}!\n\nСпасибо, что написали нам. Мы получили ваше сообщение и скоро ответим, по эл. почте или в WhatsApp.\n\nВаше сообщение:\n{m}\n\nВаш личный код на скидку 10% на первый заказ:\n\n{c}\n\nИспользуйте его после нашего ответа, при бронировании или оплате. При предоплате 10% вычитаются из итогового платежа. Код только для вас и действует один раз.\n\nУслуги и цены: {u}\n\nХотите что-то добавить? Просто ответьте на это письмо.\n\nResolveil' }
+};
+
+function contactMail(p, msg, code) {
+  try {
+    const to = String(p.email || '').trim().toLowerCase();
+    if (!validEmail(to)) return false;
+    if (MailApp.getRemainingDailyQuota() <= MAIL_RESERVE) return false;
+    const l = CONTACT_MAIL[p.lang] ? p.lang : 'en', m = CONTACT_MAIL[l];
+    const url = 'https://resolveil.github.io/resolveil/?lang=' + l;
+    const fill = { n: String(p.name).trim().slice(0, 80), m: msg, c: code, u: url };
+    const body = m.body.replace(/\{([nmcu])\}/g, (_, k) => fill[k]);   // a function, so "$" in their text stays as written
+    MailApp.sendEmail({ to: to, subject: m.subj, body: body, name: 'Resolveil', replyTo: contactEmail() });
+    CacheService.getScriptCache().put('codemail:' + to.slice(0, 200), '1', 21600);   // no separate code email on top of this one
+    return true;
+  } catch (err) { console.error(err); return false; }
 }
 
 
