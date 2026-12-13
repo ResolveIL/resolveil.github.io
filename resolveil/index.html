@@ -203,7 +203,7 @@ footer a{color:#F3ECDD}
 <footer class="band">
   <div class="wrap">
     <span><b>Resolveil</b> · powered by Vault Producciones</span>
-    <span><a id="toLanding" href="../" data-t="landing"></a> · <span data-t="more"></span> <a href="https://www.instagram.com/mazeltcg/">MazelTCG</a></span>
+    <span><a id="toLanding" href="../" data-t="landing"></a> · <a id="toClub" href="../club/"></a> · <span data-t="more"></span> <a href="https://www.instagram.com/mazeltcg/">MazelTCG</a></span>
   </div>
 </footer>
 
@@ -321,6 +321,7 @@ function render(){
   $('nav').setAttribute('aria-label',t.navH);
   $('heroImg').alt=t.heroAlt;$('lbx').setAttribute('aria-label',t.close);$('lb').setAttribute('aria-label',t.zoom);
   $('toLanding').href=LANDING+(LANDING.startsWith('http')?'':'?lang='+L);
+  $('toClub').href=RVLinks.href('club',L);$('toClub').textContent=RVLinks.text(L,'club');
   $('services').innerHTML=t.services.map((s,k)=>`<article class="card">${s.ba?baHTML(s.ba,t,s):''}${s.ex?exHTML(s.ex,t):''}${s.soon?`<span class="tag">${t.soon}</span>`:''}<h3>${s.t}</h3><p>${s.d}</p><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul>${s.x?`<span class="tag">${s.x}</span>`:''}${s.dep?`<p class="dep">${t.dep}</p>`:''}<div class="price">${s.p?`<b>${s.p}</b>`:''}<span>${s.pn}</span></div><div class="btns">${s.soon?'':PAY[k]?`<button type="button" class="btn main" data-pay="${k}">${s.dep?t.payDep:t.pay}</button>`:`<span class="btn main" role="link" aria-disabled="true">${t.paySoon}</span>`}<a class="btn ghost" href="#contact" data-ask="${ASK[k]}">${t.ask}</a></div></article>`).join('')+`<aside class="card empty"><h3>${t.addT}</h3><p>${t.addD}</p></aside>`;
   vidText();
   $('gal').innerHTML=GAL.map((g,k)=>`<section class="gcat ${g.c}"><h3>${t.cats[k][0]}</h3><p class="note">${t.cats[k][1]}</p><div class="gal">${g.f.map((f,i)=>`<button type="button" data-i="${f}" aria-label="${t.zoom}: ${t.cats[k][0]} ${i+1}"><img src="img/${f}.jpg" alt="${t.photoAlt}: ${t.cats[k][0]} ${i+1}" loading="lazy"></button>`).join('')}</div></section>`).join('');

@@ -39,12 +39,28 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 footer{background:var(--g);color:#F3ECDD}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
 footer a{color:#F3ECDD}
+.rvnav{display:flex;gap:4px;flex-wrap:wrap}
+.rvnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:4px;text-decoration:none;font:600 15px var(--hd);color:var(--soft)}
+.rvnav a:hover{color:var(--ink)}.rvnav a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pickT{font-size:clamp(20px,2.4vw,26px);font-weight:800;margin:0 0 12px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:720px;margin-bottom:clamp(24px,3vw,40px)}
+.pick button{min-height:64px;padding:8px 18px;border:2px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);font:700 17px/1.25 var(--hd);cursor:pointer;text-align:start}
+.pick button small{display:block;font:400 14px/1.4 var(--tx);color:var(--soft);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--cr);background:var(--cr);color:#16171B}
+.pick button[aria-pressed=true] small{color:#3A3330}
+.pick button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.svl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin:0 0 22px;padding:0;list-style:none}
+.svl a{display:flex;flex-direction:column;gap:4px;height:100%;padding:18px 20px;background:var(--bg2);border:1px solid var(--line);text-decoration:none}
+.svl a:hover{border-color:var(--cr)}.svl a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.svl b{font:800 20px/1.15 var(--hd)}.svl span{color:var(--acc);font-weight:600}
+.btn.main{background:var(--cr);color:#16171B}
 @media(max-width:760px){.perks{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="../" dir="ltr" id="home">Resolveil</a>
+  <nav class="rvnav" data-rvnav="hl sv ask=#ask"></nav>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-l="en" lang="en">EN</button>
     <button type="button" data-l="es" lang="es">ES</button>
@@ -54,7 +70,25 @@ footer a{color:#F3ECDD}
 </header>
 
 <main>
-  <section class="band"><div class="wrap" id="signup"></div></section>
+  <section class="band">
+    <div class="wrap">
+      <p class="pickT" data-t="pickT"></p>
+      <div class="pick" role="group" aria-labelledby="pickL"><span id="pickL" hidden data-t="pickT"></span>
+        <button type="button" data-p="join"><span data-t="pJoin"></span><small data-t="pJoinS"></small></button>
+        <button type="button" data-p="ask"><span data-t="pAsk"></span><small data-t="pAskS"></small></button>
+      </div>
+      <div id="signup"></div>
+      <div id="ask" hidden></div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0" aria-labelledby="svT">
+    <div class="wrap">
+      <div class="sh"><h2 id="svT" data-t="svT"></h2></div>
+      <ul class="svl" id="svl"></ul>
+      <a class="btn main" id="toSv2" href="../resolveil/#services" data-t="toSv2"></a>
+    </div>
+  </section>
 
   <section class="band" style="padding-top:0" aria-labelledby="whyT">
     <div class="wrap">
@@ -82,16 +116,29 @@ footer a{color:#F3ECDD}
 </footer>
 
 <script src="../signup.js"></script>
+<script src="../contact.js"></script>
 <script>
 {
 const T={
-en:{dir:'ltr',whyT:'Why join',toHl:'See our work',toSv:'Services & prices',photo:'Photo from the Resolveil portfolio',
+en:{dir:'ltr',pickT:'Get your 10% code. How do you want to do it?',pJoin:'I want my 10%',pJoinS:'Join the list with your details.',pAsk:'I have a question',pAskS:'Ask us or get a quote, and get your code too.',
+ svT:'Our services',toSv2:'See all services and pay online',
+ sv:[['Photo session','₪75 · 1 hour'],['Personal image analysis','₪600 · 1-year plan'],['Green screen set rental','From ₪75 per hour'],['Full production','Priced to your project'],['Reel prep & video editing','₪75 per hour'],['AI photo enhancement','From ₪30 per photo'],['Event production','Coming soon']],
+ whyT:'Why join',toHl:'See our work',toSv:'Services & prices',photo:'Photo from the Resolveil portfolio',
  perks:[['10% off','Your first session or service, any of them.'],['First access','Hear about open dates before we post them.'],['New services','Be the first to try what we launch next.']]},
-es:{dir:'ltr',whyT:'Por qué unirte',toHl:'Mira nuestro trabajo',toSv:'Servicios y precios',photo:'Foto del portafolio de Resolveil',
+es:{dir:'ltr',pickT:'Obtén tu código de 10%. ¿Cómo lo quieres?',pJoin:'Quiero mi 10%',pJoinS:'Únete a la lista con tus datos.',pAsk:'Tengo una pregunta',pAskS:'Pregúntanos o pide una cotización, y también recibes tu código.',
+ svT:'Nuestros servicios',toSv2:'Ver todos los servicios y pagar en línea',
+ sv:[['Sesión de fotos','₪75 · 1 hora'],['Análisis de imagen personal','₪600 · plan de un año'],['Renta de set green screen','Desde ₪75 por hora'],['Producción completa','Precio según tu proyecto'],['Preparación de reels y edición','₪75 por hora'],['Mejora de fotos con IA','Desde ₪30 por foto'],['Producción de eventos','Próximamente']],
+ whyT:'Por qué unirte',toHl:'Mira nuestro trabajo',toSv:'Servicios y precios',photo:'Foto del portafolio de Resolveil',
  perks:[['10% menos','En tu primera sesión o servicio, el que quieras.'],['Antes que nadie','Entérate de las fechas libres antes de que las publiquemos.'],['Servicios nuevos','Sé de los primeros en probar lo que lancemos.']]},
-he:{dir:'rtl',whyT:'למה להצטרף',toHl:'לעבודות שלנו',toSv:'לשירותים ולמחירים',photo:'צילום מתיק העבודות של Resolveil',
+he:{dir:'rtl',pickT:'קבלו את קוד ה־10%. איך תרצו?',pJoin:'אני רוצה 10%',pJoinS:'הצטרפו לרשימה עם הפרטים שלכם.',pAsk:'יש לי שאלה',pAskS:'שאלו אותנו או בקשו הצעת מחיר, ותקבלו גם את הקוד.',
+ svT:'השירותים שלנו',toSv2:'לכל השירותים ולתשלום אונליין',
+ sv:[['סשן צילום','75 ₪ · שעה'],['ניתוח תדמית אישית','600 ₪ · תוכנית לשנה'],['השכרת סט גרין סקרין','החל מ־75 ₪ לשעה'],['הפקת צילום מלאה','המחיר לפי הפרויקט'],['הכנת רילס ועריכת וידאו','75 ₪ לשעה'],['שיפור תמונות עם AI','החל מ־30 ₪ לתמונה'],['הפקת אירועים','בקרוב']],
+ whyT:'למה להצטרף',toHl:'לעבודות שלנו',toSv:'לשירותים ולמחירים',photo:'צילום מתיק העבודות של Resolveil',
  perks:[['10% הנחה','על הסשן או השירות הראשון, איזה שתבחרו.'],['גישה ראשונה','תשמעו על תאריכים פנויים לפני שנפרסם אותם.'],['שירותים חדשים','תהיו הראשונים לנסות את מה שנשיק בהמשך.']]},
-ru:{dir:'ltr',whyT:'Зачем вступать',toHl:'Наши работы',toSv:'Услуги и цены',photo:'Фото из портфолио Resolveil',
+ru:{dir:'ltr',pickT:'Получите код на 10%. Как вам удобнее?',pJoin:'Хочу свои 10%',pJoinS:'Вступите в список, оставив контакты.',pAsk:'У меня вопрос',pAskS:'Задайте вопрос или запросите расчёт, и тоже получите код.',
+ svT:'Наши услуги',toSv2:'Все услуги и онлайн-оплата',
+ sv:[['Фотосессия','75 ₪ · 1 час'],['Персональный анализ имиджа','600 ₪ · план на год'],['Аренда студии с хромакеем','От 75 ₪ в час'],['Полный продакшн','Цена зависит от проекта'],['Подготовка рилсов и монтаж видео','75 ₪ в час'],['Улучшение фото с ИИ','От 30 ₪ за фото'],['Организация мероприятий','Скоро']],
+ whyT:'Зачем вступать',toHl:'Наши работы',toSv:'Услуги и цены',photo:'Фото из портфолио Resolveil',
  perks:[['Скидка 10%','На первую фотосессию или услугу, любую на выбор.'],['Раньше всех','Узнавайте о свободных датах до того, как мы их опубликуем.'],['Новые услуги','Первыми пробуйте то, что мы запустим дальше.']]}
 };
 function pick(){
@@ -102,15 +149,27 @@ function pick(){
 }
 let L=pick();
 RVSignup.mount(document.getElementById('signup'),'club');
+RVContact.mount(document.getElementById('ask'),'club');
+// Two ways to get the code: join the list, or leave a question (#ask opens the second one).
+let mode=location.hash==='#ask'?'ask':'join';
+function showMode(){
+  document.getElementById('signup').hidden=mode!=='join';document.getElementById('ask').hidden=mode!=='ask';
+  document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===mode));
+}
+document.querySelector('.pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.p;showMode();});
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#ask"]')){mode='ask';showMode();}});   // the menu link "Questions"
+showMode();
 function render(){
-  const t=T[L];RVSignup.setLang(L);
+  const t=T[L];RVSignup.setLang(L);RVContact.setLang(L);RVLinks.nav(L);
   document.documentElement.lang=L;document.documentElement.dir=t.dir;
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t[e.dataset.t]});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
   document.getElementById('perks').innerHTML=t.perks.map(p=>`<li><b>${p[0]}</b><p>${p[1]}</p></li>`).join('');
   document.querySelectorAll('.strip img').forEach((im,i)=>im.alt=t.photo+', '+(i+1));
   document.getElementById('toHl').href='../?lang='+L;
-  document.getElementById('toSv').href='../resolveil/?lang='+L+'#services';
+  const sv='../resolveil/?lang='+L+'#services';
+  document.getElementById('toSv').href=sv;document.getElementById('toSv2').href=sv;
+  document.getElementById('svl').innerHTML=t.sv.map(x=>`<li><a href="${sv}"><b>${x[0]}</b><span>${x[1]}</span></a></li>`).join('');
   document.getElementById('home').href='../?lang='+L;
 }
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.l;try{localStorage.setItem('rv-lang',L)}catch(e){}render();});

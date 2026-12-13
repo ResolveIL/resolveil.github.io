@@ -3,6 +3,9 @@
 - `index.html` → LANDING de highlights (bio + videos). Es la entrada principal.
 - `resolveil/index.html` → la página completa de Resolveil (highlights, servicios y precios, redes).
 - `club/index.html` → página para el link de la bio de Instagram: "únete a la lista y obtén 10%".
+  - Arriba la persona elige: **Quiero mi 10%** (se registra) o **Tengo una pregunta** (formulario de contacto). Las dos le dan su código. `club/#ask` abre directo la pregunta.
+  - Abajo hay una lista de servicios con precios que lleva a la página de servicios. **Si cambias un precio, cámbialo también aquí** (lista `sv` de cada idioma).
+- Las páginas están enlazadas entre sí con un menú (`RVLinks` en `signup.js`). Después de recibir el código, la persona ve un botón que la lleva a los servicios para pagar.
 - El formulario de 10% aparece en las 3 páginas. Su código está en `signup.js` y se guarda en Google Sheets.
 - Las dos tienen botón de idioma (עב / EN / ES / РУ) y se enlazan entre sí.
 - Para mandar un link en un idioma: agrega `?lang=he`, `?lang=en`, `?lang=es` o `?lang=ru` al final.

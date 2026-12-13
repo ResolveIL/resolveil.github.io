@@ -80,12 +80,16 @@ footer a{color:#F3ECDD}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.vids{grid-template-columns:minmax(0,1fr)}.v:first-child{grid-template-columns:minmax(0,1fr)}.v:first-child .th{min-height:0;aspect-ratio:1/1}.v.on .th{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){.th img{transition:none}}
 :root[dir=rtl] .tx h3,:root[dir=rtl] .hero h1 span{text-align:right!important}
+.rvnav{display:flex;gap:2px;flex-wrap:wrap}
+.rvnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:4px;text-decoration:none;font-weight:600;font-size:15px;opacity:.85}
+.rvnav a:hover{opacity:1}.rvnav a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="#top" dir="ltr">Resolveil</a>
   <div class="right">
+    <nav class="rvnav" data-rvnav="sv ask club=#club"></nav>
     <span class="pw" dir="ltr">powered by <b>Vault Producciones</b></span>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-l="en" lang="en">EN</button>
@@ -177,7 +181,7 @@ box.addEventListener('click',e=>{
 RVSignup.mount(document.getElementById('signup'),'highlights');
 RVContact.banner(document.getElementById('askBan'),()=>MAIN+(MAIN.startsWith('http')?'':'?lang='+L)+'#contact');
 function render(){
-  const t=T[L];RVSignup.setLang(L);RVContact.setLang(L);
+  const t=T[L];RVSignup.setLang(L);RVContact.setLang(L);RVLinks.nav(L);
   document.documentElement.lang=L;document.documentElement.dir=t.dir;
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t[e.dataset.t]});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));

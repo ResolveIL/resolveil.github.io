@@ -67,6 +67,31 @@ window.RVPhone={
 };
 })();
 
+/* Links between the pages (highlights, services, questions, club), from wherever the page is.
+   Used by the menus and by the "see services" button after someone gets their code. */
+(function(){
+const ROOT=new URL('./',document.currentScript.src);   // the folder where signup.js lives = the site root
+const PATH={hl:'',sv:'resolveil/#services',ask:'resolveil/#contact',club:'club/'};
+const T={
+ en:{hl:'Highlights',sv:'Services & prices',ask:'Questions',club:'10% Club',go:'See services and use my 10%',goAsk:'Meanwhile, see services & prices'},
+ es:{hl:'Destacados',sv:'Servicios y precios',ask:'Preguntas',club:'Club 10%',go:'Ver servicios y usar mi 10%',goAsk:'Mientras, mira servicios y precios'},
+ he:{hl:'הייליטס',sv:'שירותים ומחירים',ask:'שאלות',club:'מועדון 10%',go:'לשירותים ולמימוש 10% ההנחה',goAsk:'בינתיים, לשירותים ולמחירים'},
+ ru:{hl:'Избранное',sv:'Услуги и цены',ask:'Вопросы',club:'Клуб 10%',go:'Смотреть услуги и использовать 10%',goAsk:'А пока посмотрите услуги и цены'}};
+window.RVLinks={
+  text(l,k){return (T[l]||T.en)[k];},
+  // The link to a page in a language. On the same page it is only the #part, so nothing reloads.
+  href(k,l){
+    const [path,hash]=PATH[k].split('#'),u=new URL(path,ROOT);
+    const same=x=>x.replace(/index\.html$/,'');
+    if(same(u.pathname)===same(location.pathname)&&hash)return '#'+hash;
+    return u.pathname+'?lang='+l+(hash?'#'+hash:'');
+  },
+  // Fills <nav data-rvnav="hl sv ask club"> with those links. "ask=#ask" = that link goes to #ask on this same page.
+  nav(l){document.querySelectorAll('[data-rvnav]').forEach(n=>{
+    n.innerHTML=n.dataset.rvnav.split(' ').map(x=>{const [k,h]=x.split('=');return `<a href="${h||RVLinks.href(k,l)}">${RVLinks.text(l,k)}</a>`;}).join('');});}
+};
+})();
+
 /* Resolveil Club — 10% sign-up form (shared by all pages).
    SETUP: paste your Google Apps Script web-app URL below (see LEEME.md). */
 (function(){
@@ -137,6 +162,8 @@ const css=`
 .rvs a.rvs-wa{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}
 .rvs a.rvs-wa:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .rvs-keep{font-weight:600}
+.rvs a.rvs-go{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:2px solid var(--acc);border-radius:999px;color:var(--acc);font-weight:700;font-size:17px;text-decoration:none;text-align:center}
+.rvs a.rvs-go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:760px){.rvs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.rvs-row{grid-template-columns:minmax(0,1fr)}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -150,7 +177,7 @@ function draw(el){
   if(done){
     // Opens a chat with their own number (or lets them pick one) with the code already written
     const wa='https://wa.me/'+(el.dataset.phone||'')+'?text='+encodeURIComponent(t.waMsg.replace('{c}',code));
-    el.innerHTML=`<div class="rvs">${side}<div class="rvs-ok" role="status"><h3>${el.dataset.existing?t.okT2:t.okT}</h3><p>${t.okP}</p><div class="rvs-code"><code dir="ltr">${esc(code)}</code><button type="button" class="rvs-cp">${t.copy}</button></div><a class="rvs-b rvs-wa" href="${esc(wa)}" target="_blank" rel="noopener">${t.wa}</a>${el.dataset.mailed?`<p>${t.mailed}</p>`:''}<p class="rvs-keep">${t.keep}</p><p class="rvs-pv">${t.okN}</p></div></div>`;
+    el.innerHTML=`<div class="rvs">${side}<div class="rvs-ok" role="status"><h3>${el.dataset.existing?t.okT2:t.okT}</h3><p>${t.okP}</p><div class="rvs-code"><code dir="ltr">${esc(code)}</code><button type="button" class="rvs-cp">${t.copy}</button></div><a class="rvs-b rvs-wa" href="${esc(wa)}" target="_blank" rel="noopener">${t.wa}</a>${el.dataset.mailed?`<p>${t.mailed}</p>`:''}<p class="rvs-keep">${t.keep}</p><a class="rvs-go" href="${esc(RVLinks.href('sv',L))}">${RVLinks.text(L,'go')}</a><p class="rvs-pv">${t.okN}</p></div></div>`;
     el.querySelector('.rvs-cp').onclick=e=>{try{navigator.clipboard.writeText(code);e.target.textContent=t.copied}catch(_){}};
     return;
   }

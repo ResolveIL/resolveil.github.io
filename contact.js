@@ -143,7 +143,7 @@ function draw(el,k){
   if(el.dataset.done==='1'){
     const code=el.dataset.code;
     const wa='https://wa.me/'+(el.dataset.phone||'')+'?text='+encodeURIComponent(t.waMsg.replace('{c}',code));
-    el.innerHTML=`<div class="rvs">${side}<div class="rvs-ok" role="status" tabindex="-1"><h3>${t.okT}</h3><p>${t.okP}</p><div class="rvs-code"><code dir="ltr">${esc(code)}</code><button type="button" class="rvs-cp">${t.copy}</button></div><a class="rvs-b rvs-wa" href="${esc(wa)}" target="_blank" rel="noopener">${t.wa}</a>${el.dataset.mailed?`<p>${t.mailed}</p>`:''}<p class="rvs-keep">${t.keep}</p><p class="rvs-pv">${t.okN}</p><button type="button" class="rvc-again">${t.again}</button></div></div>`;
+    el.innerHTML=`<div class="rvs">${side}<div class="rvs-ok" role="status" tabindex="-1"><h3>${t.okT}</h3><p>${t.okP}</p><div class="rvs-code"><code dir="ltr">${esc(code)}</code><button type="button" class="rvs-cp">${t.copy}</button></div><a class="rvs-b rvs-wa" href="${esc(wa)}" target="_blank" rel="noopener">${t.wa}</a>${el.dataset.mailed?`<p>${t.mailed}</p>`:''}<p class="rvs-keep">${t.keep}</p><a class="rvs-go" href="${esc(RVLinks.href('sv',L))}">${RVLinks.text(L,'goAsk')}</a><p class="rvs-pv">${t.okN}</p><button type="button" class="rvc-again">${t.again}</button></div></div>`;
     el.querySelector('.rvs-cp').onclick=e=>{try{navigator.clipboard.writeText(code);e.target.textContent=t.copied}catch(_){}};
     el.querySelector('.rvc-again').onclick=()=>{el.dataset.done='';draw(el,{name:el.dataset.name,email:el.dataset.email,phone:el.dataset.phoneRaw,cc:el.dataset.cc});};
     return;
