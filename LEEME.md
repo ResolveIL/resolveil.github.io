@@ -29,6 +29,7 @@ Abre Claude Code en esta carpeta y pégale:
 8. Sube el cambio a GitHub. Cada registro aparecerá como una fila nueva en la pestaña **Signups**.
 
 - Cada persona recibe su propio código (ej. `RV-7KQ2MX`), que queda en la columna **Code** de la hoja. Si alguien se registra otra vez con el mismo correo o teléfono, recibe el mismo código.
+- El código aparece en pantalla con un botón para guardarlo en WhatsApp. Si la persona dejó su correo, también le llega por correo en su idioma (`CODE_MAIL` en `Code.gs`).
 - Cuando alguien te dé su código, búscalo en la hoja (Ctrl + F) y marca **Code used?** para que no se use dos veces.
 - Si después cambias `Code.gs`, usa **Implementar → Administrar implementaciones → Editar → Nueva versión** para que la URL siga siendo la misma.
 

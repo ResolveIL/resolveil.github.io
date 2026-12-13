@@ -13,6 +13,13 @@ function doPost(e) {
   if (p.website) return reply({ ok: true, code: makeCode() }); // spam bot: fake code, nothing saved
   if (!p.name || (!p.email && !p.phone)) return reply({ ok: false });
 
+  const out = signUp(p);
+  out.mailed = codeMail(p.email, out.code, p.lang);   // after saving, so a mail problem never loses a sign-up
+  return reply(out);
+}
+
+// Saves the person (or finds them) and returns their code.
+function signUp(p) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -27,7 +34,7 @@ function doPost(e) {
       for (const r of rows) {
         const sameEmail = email && String(r[COL.email - 1]).trim().toLowerCase() === email;
         const samePhone = phone.length >= 8 && digits(r[COL.phone - 1]).slice(-9) === phone.slice(-9); // same number with or without country code
-        if ((sameEmail || samePhone) && r[COL.code - 1]) return reply({ ok: true, code: r[COL.code - 1], existing: true });
+        if ((sameEmail || samePhone) && r[COL.code - 1]) return { ok: true, code: r[COL.code - 1], existing: true };
       }
     }
 
@@ -37,10 +44,39 @@ function doPost(e) {
 
     sh.appendRow([new Date(), clean(p.name), clean(p.email), clean(p.phone), clean(p.interest),
                   clean(p.lang), clean(p.page), p.consent === 'yes' ? 'yes' : 'no', '', code]);
-    return reply({ ok: true, code: code });
+    return { ok: true, code: code };
   } finally {
     lock.releaseLock();
   }
+}
+
+// The email with the personal code, in the language of the page.
+const CODE_MAIL = {
+  en: { subj: 'Your Resolveil code: 10% off',
+        body: 'Hi!\n\nWelcome to Resolveil Club. Your personal code for 10% off your first booking:\n\n{c}\n\nUse it when you pay online, or send it to us when you book by message. It is only for you and works once.\n\nServices and prices: {u}\n\nQuestions, or want to leave the list? Just reply to this email.\n\nResolveil' },
+  es: { subj: 'Tu código de Resolveil: 10% de descuento',
+        body: '¡Hola!\n\nTe damos la bienvenida al Club Resolveil. Tu código personal para 10% de descuento en tu primera reserva:\n\n{c}\n\nÚsalo al pagar en línea o mándanoslo cuando reserves por mensaje. Es solo tuyo y sirve una vez.\n\nServicios y precios: {u}\n\n¿Tienes preguntas o quieres darte de baja? Responde a este correo.\n\nResolveil' },
+  he: { subj: 'הקוד שלכם ב־Resolveil: 10% הנחה',
+        body: 'היי!\n\nברוכים הבאים למועדון Resolveil. הקוד האישי שלכם ל־10% הנחה על ההזמנה הראשונה:\n\n{c}\n\nהשתמשו בו בתשלום באתר, או שלחו לנו אותו כשאתם מזמינים בהודעה. הקוד שלכם בלבד ולשימוש חד־פעמי.\n\nשירותים ומחירים: {u}\n\nיש שאלות, או רוצים לצאת מהרשימה? פשוט השיבו למייל הזה.\n\nResolveil' },
+  ru: { subj: 'Ваш код Resolveil: скидка 10%',
+        body: 'Здравствуйте!\n\nДобро пожаловать в клуб Resolveil. Ваш личный код на скидку 10% на первый заказ:\n\n{c}\n\nВведите его при оплате на сайте или пришлите нам, когда будете бронировать в сообщениях. Код только для вас и действует один раз.\n\nУслуги и цены: {u}\n\nЕсть вопросы или хотите отписаться? Просто ответьте на это письмо.\n\nResolveil' }
+};
+const MAIL_RESERVE = 20;   // Gmail has a daily limit: always keep this many for payment emails
+
+// Returns true if the email was sent (now or in the last hours).
+function codeMail(email, code, lang) {
+  try {
+    const to = String(email || '').trim().toLowerCase();
+    if (!/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(to)) return false;
+    const cache = CacheService.getScriptCache(), key = 'codemail:' + to.slice(0, 200);
+    if (cache.get(key)) return true;                         // not again for 6 hours
+    if (MailApp.getRemainingDailyQuota() <= MAIL_RESERVE) return false;
+    const l = CODE_MAIL[lang] ? lang : 'en', m = CODE_MAIL[l];
+    const url = 'https://resolveil.github.io/resolveil/?lang=' + l;
+    MailApp.sendEmail({ to: to, subject: m.subj, body: m.body.replace('{c}', code).replace('{u}', url), name: 'Resolveil', replyTo: contactEmail() });
+    cache.put(key, '1', 21600);
+    return true;
+  } catch (err) { console.error(err); return false; }
 }
 
 function getSheet() {

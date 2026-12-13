@@ -78,6 +78,7 @@ en:{k:'Resolveil Club',t:'10% off your first booking',lead:'Join the list and ge
  name:'Name',email:'Email',phone:'WhatsApp / phone',either:'Email or WhatsApp: at least one.',interest:'What are you interested in? (optional)',choose:'Choose…',
  consent:'I agree that Resolveil may contact me with offers and news. I can unsubscribe anytime.',btn:'Get my 10%',sending:'Sending…',
  okT:'You\'re in!',okT2:'You\'re already on the list!',okP:'Your personal code for 10% off your first booking:',okN:'This code is just for you. Send it to us when you book by message, or show it when you pay. One use only.',copy:'Copy code',copied:'Copied',
+ wa:'Save to my WhatsApp',waMsg:'My Resolveil code for 10% off my first booking: {c}',keep:'Save your code now. If you lose it, sign up again with the same number or email and we\'ll show it again.',mailed:'We also sent it to your email. If you don\'t see it, check spam.',
  errNeed:'Add your email or WhatsApp number.',errPhone:'Check the phone number and its country code.',errSend:'Something went wrong. Please try again, or message us on Instagram @resolveil.',
  privacy:'We only use your details to send you Resolveil offers. We never share or sell them.',
  opts:['Photo session','Personal image analysis','Green screen set rental','Full production','Reel prep & video editing','AI photo enhancement','Event production','Something else']},
@@ -85,6 +86,7 @@ es:{k:'Club Resolveil',t:'10% de descuento en tu primera reserva',lead:'Únete a
  name:'Nombre',email:'Correo',phone:'WhatsApp / teléfono',either:'Correo o WhatsApp: al menos uno.',interest:'¿Qué te interesa? (opcional)',choose:'Elige…',
  consent:'Acepto que Resolveil me contacte con ofertas y novedades. Puedo darme de baja cuando quiera.',btn:'Quiero mi 10%',sending:'Enviando…',
  okT:'¡Ya estás dentro!',okT2:'¡Ya estabas en la lista!',okP:'Tu código personal para 10% de descuento en tu primera reserva:',okN:'Este código es solo tuyo. Mándanoslo cuando reserves por mensaje, o muéstralo al pagar. Un solo uso.',copy:'Copiar código',copied:'Copiado',
+ wa:'Guardar en mi WhatsApp',waMsg:'Mi código de Resolveil para 10% de descuento en mi primera reserva: {c}',keep:'Guarda tu código ahora. Si lo pierdes, regístrate otra vez con el mismo número o correo y te lo volvemos a mostrar.',mailed:'También te lo mandamos por correo. Si no lo ves, revisa spam.',
  errNeed:'Agrega tu correo o tu número de WhatsApp.',errPhone:'Revisa el número y su código de país.',errSend:'Algo salió mal. Intenta de nuevo o escríbenos por Instagram @resolveil.',
  privacy:'Solo usamos tus datos para mandarte ofertas de Resolveil. Nunca los compartimos ni los vendemos.',
  opts:['Sesión de fotos','Análisis de imagen personal','Renta de set green screen','Producción completa','Preparación de reels y edición','Mejora de fotos con IA','Producción de eventos','Otra cosa']},
@@ -92,6 +94,7 @@ he:{k:'מועדון Resolveil',t:'10% הנחה על ההזמנה הראשונה'
  name:'שם',email:'אימייל',phone:'וואטסאפ / טלפון',either:'אימייל או וואטסאפ, לפחות אחד מהם.',interest:'במה אתם מתעניינים? (לא חובה)',choose:'בחרו…',
  consent:'אני מסכים/ה ש־Resolveil תיצור איתי קשר עם הטבות ועדכונים. אפשר להסיר את עצמי בכל עת.',btn:'לקבלת 10% הנחה',sending:'שולחים…',
  okT:'נרשמתם!',okT2:'אתם כבר ברשימה!',okP:'הקוד האישי שלכם ל־10% הנחה על ההזמנה הראשונה:',okN:'הקוד הזה שלכם בלבד. שלחו לנו אותו כשאתם מזמינים בהודעה, או הציגו אותו בתשלום. לשימוש חד־פעמי.',copy:'העתקת הקוד',copied:'הועתק',
+ wa:'שמירה בוואטסאפ שלי',waMsg:'הקוד שלי ב־Resolveil ל־10% הנחה על ההזמנה הראשונה: {c}',keep:'שמרו את הקוד עכשיו. אם הוא יאבד, הירשמו שוב עם אותו מספר או אימייל ונציג אותו שוב.',mailed:'שלחנו אותו גם לאימייל שלכם. אם הוא לא הגיע, בדקו בספאם.',
  errNeed:'הוסיפו אימייל או מספר וואטסאפ.',errPhone:'בדקו את מספר הטלפון ואת קידומת המדינה.',errSend:'משהו השתבש. נסו שוב, או שלחו לנו הודעה באינסטגרם ‎@resolveil.',
  privacy:'נשתמש בפרטים רק כדי לשלוח לכם הטבות של Resolveil. לעולם לא נשתף או נמכור אותם.',
  opts:['סשן צילום','ניתוח תדמית אישית','השכרת סט גרין סקרין','הפקת צילום מלאה','הכנת רילס ועריכת וידאו','שיפור תמונות עם AI','הפקת אירועים','משהו אחר']},
@@ -99,6 +102,7 @@ ru:{k:'Клуб Resolveil',t:'Скидка 10% на первый заказ',lea
  name:'Имя',email:'Эл. почта',phone:'WhatsApp / телефон',either:'Эл. почта или WhatsApp: хотя бы одно из двух.',interest:'Что вас интересует? (необязательно)',choose:'Выберите…',
  consent:'Я соглашаюсь получать от Resolveil предложения и новости. Отписаться можно в любой момент.',btn:'Получить мои 10%',sending:'Отправляем…',
  okT:'Вы в клубе!',okT2:'Вы уже в списке!',okP:'Ваш личный код на скидку 10% на первый заказ:',okN:'Этот код только для вас. Пришлите его нам, когда будете бронировать в сообщениях, или покажите при оплате. Действует один раз.',copy:'Скопировать код',copied:'Скопировано',
+ wa:'Сохранить в моём WhatsApp',waMsg:'Мой код Resolveil на скидку 10% на первый заказ: {c}',keep:'Сохраните код сейчас. Если потеряете его, зарегистрируйтесь ещё раз с тем же номером или эл. почтой, и мы снова его покажем.',mailed:'Мы также отправили его вам на эл. почту. Если письма нет, проверьте спам.',
  errNeed:'Укажите эл. почту или номер WhatsApp.',errPhone:'Проверьте номер телефона и код страны.',errSend:'Что-то пошло не так. Попробуйте ещё раз или напишите нам в Instagram @resolveil.',
  privacy:'Мы используем ваши данные только для того, чтобы присылать предложения Resolveil. Мы никогда не передаём и не продаём их.',
  opts:['Фотосессия','Персональный анализ имиджа','Аренда студии с хромакеем','Полный продакшн','Подготовка рилсов и монтаж видео','Улучшение фото с ИИ','Организация мероприятий','Другое']}
@@ -130,6 +134,9 @@ const css=`
 .rvs-code{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .rvs-code code{font:800 clamp(24px,3vw,32px)/1 ui-monospace,monospace;letter-spacing:2px;padding:12px 16px;border:2px dashed var(--acc);color:var(--acc)}
 .rvs-code button{min-height:44px;padding:0 16px;border:1.5px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font:inherit;font-weight:700;cursor:pointer}
+.rvs a.rvs-wa{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}
+.rvs a.rvs-wa:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rvs-keep{font-weight:600}
 @media(max-width:760px){.rvs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.rvs-row{grid-template-columns:minmax(0,1fr)}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -141,7 +148,9 @@ function draw(el){
   const t=T[L],id=el.dataset.rvsId,done=el.dataset.done==='1',code=el.dataset.code||CODE;
   const side=`<div><span class="rvs-k">${t.k}</span><h2>${esc(t.t).replace('10%','<b dir="ltr">10%</b>')}</h2><p class="rvs-lead">${t.lead}</p><p class="rvs-pv">${t.privacy}</p></div>`;
   if(done){
-    el.innerHTML=`<div class="rvs">${side}<div class="rvs-ok" role="status"><h3>${el.dataset.existing?t.okT2:t.okT}</h3><p>${t.okP}</p><div class="rvs-code"><code dir="ltr">${esc(code)}</code><button type="button" class="rvs-cp">${t.copy}</button></div><p class="rvs-pv">${t.okN}</p></div></div>`;
+    // Opens a chat with their own number (or lets them pick one) with the code already written
+    const wa='https://wa.me/'+(el.dataset.phone||'')+'?text='+encodeURIComponent(t.waMsg.replace('{c}',code));
+    el.innerHTML=`<div class="rvs">${side}<div class="rvs-ok" role="status"><h3>${el.dataset.existing?t.okT2:t.okT}</h3><p>${t.okP}</p><div class="rvs-code"><code dir="ltr">${esc(code)}</code><button type="button" class="rvs-cp">${t.copy}</button></div><a class="rvs-b rvs-wa" href="${esc(wa)}" target="_blank" rel="noopener">${t.wa}</a>${el.dataset.mailed?`<p>${t.mailed}</p>`:''}<p class="rvs-keep">${t.keep}</p><p class="rvs-pv">${t.okN}</p></div></div>`;
     el.querySelector('.rvs-cp').onclick=e=>{try{navigator.clipboard.writeText(code);e.target.textContent=t.copied}catch(_){}};
     return;
   }
@@ -179,7 +188,7 @@ async function send(e,el){
     const r=await fetch(ENDPOINT,{method:'POST',body});
     const j=await r.json();
     if(!j.ok)throw 0;
-    el.dataset.code=String(j.code||CODE);if(j.existing)el.dataset.existing='1';el.dataset.done='1';draw(el);
+    el.dataset.code=String(j.code||CODE);if(j.existing)el.dataset.existing='1';if(j.mailed)el.dataset.mailed='1';el.dataset.phone=ph.replace(/\D/g,'');el.dataset.done='1';draw(el);
     try{localStorage.setItem('rv-club','1')}catch(_){}
   }catch(_){err.textContent=t.errSend;b.disabled=false;b.textContent=t.btn;}
 }
