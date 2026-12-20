@@ -7,7 +7,7 @@
 (function(){
 const MOTION=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 // Lo que aparece al bajar. Para animar algo nuevo, agrega aquí su selector.
-const REVEAL='.sec-h,.sh,.card,.vid,.v,.gal button,.gcat>h3,.gcat>.note,.posts>*,.rvc-ban .wrap,.rvs,#contact>*,#ask>*,.perks li,.svl li,.strip img,.pickT,.pick,.ctas';
+const REVEAL='.sec-h,.recent>*,.chips,.more,.sub,.sh,.card,.vid,.v,.gal button,.gcat>h3,.gcat>.note,.posts>*,.rvc-ban .wrap,.rvs,#contact>*,#ask>*,.perks li,.svl li,.strip img,.pickT,.pick,.ctas';
 const EASE='cubic-bezier(.2,.7,.2,1)';
 const css=`
 /* Siempre (también con movimiento reducido): cambios de color suaves */

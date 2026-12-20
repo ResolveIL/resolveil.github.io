@@ -131,6 +131,24 @@ footer a{color:#F3ECDD}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.photo{width:min(86%,340px)}.gal{columns:2 140px;column-gap:10px}.gal button{margin-bottom:10px}nav{width:100%;order:3}nav a{flex:1 1 auto;justify-content:center;padding:10px 8px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.th img{transition:none}}
 :root[dir=rtl] .tx h3{text-align:right!important}
+.more{margin:28px 0 0}
+.recent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.recent button{display:block;position:relative;padding:0;border:0;background:#16171B;cursor:zoom-in;overflow:hidden;aspect-ratio:4/5}
+.recent img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .4s}
+.recent button:hover img{transform:scale(1.05);filter:brightness(1.06)}
+.recent button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px}
+.chips button{min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--soft);font:700 15px "Assistant","PT Sans",sans-serif;cursor:pointer;transition:background-color .25s,color .25s,border-color .25s,transform .25s}
+.chips button:hover{border-color:var(--acc);color:var(--acc)}
+.chips button[aria-pressed=true]{background:var(--accbg);border-color:var(--accbg);color:#F3ECDD}
+.chips button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gcat[hidden]{display:none}
+.grid{grid-auto-flow:dense}
+.card.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"ba ba" "h dep" "p dep" "ul price" "ul btns";column-gap:clamp(24px,4vw,56px);align-content:start}
+.card.wide>.ba{grid-area:ba}.card.wide>h3{grid-area:h;font-size:clamp(28px,3.4vw,40px)}.card.wide>p:not(.dep){grid-area:p}.card.wide>ul{grid-area:ul}.card.wide>.dep{grid-area:dep;align-self:start}.card.wide>.price{grid-area:price;margin-top:0}.card.wide>.btns{grid-area:btns}
+.ba.wide{aspect-ratio:2000/761}
+@media(prefers-reduced-motion:no-preference){.gcat.pop{animation:gpop .6s cubic-bezier(.2,.7,.2,1) backwards}@keyframes gpop{from{opacity:0;transform:translateY(24px)}}}
+@media(max-width:760px){.recent{grid-template-columns:repeat(2,minmax(0,1fr))}.card.wide{display:flex}.ba.wide{aspect-ratio:4/3}.ba.wide img{object-position:42% 50%}}
 </style>
 </head>
 <body>
@@ -140,6 +158,7 @@ footer a{color:#F3ECDD}
     <nav id="nav">
       <a href="#highlights" data-v="highlights" data-t="navH"></a>
       <a href="#gallery" data-v="gallery" data-t="navG"></a>
+      <a href="#videos" data-v="videos" data-t="navV"></a>
       <a href="#services" data-v="services" data-t="navS"></a>
       <a href="#new" data-v="new" data-t="navN"></a>
       <a href="#contact" data-v="contact" data-t="navC"></a>
@@ -179,12 +198,21 @@ footer a{color:#F3ECDD}
   <section class="view" id="v-highlights" aria-labelledby="h-highlights">
     <div class="sec-h"><h2 id="h-highlights" data-t="navH"></h2><p class="note" data-t="hlNote"></p></div>
     <div class="vids" id="vids"></div>
-    <p style="margin:28px 0 0"><a class="btn ghost" href="#gallery" data-t="toGal"></a></p>
+    <p class="more"><a class="btn ghost" href="#videos" data-t="allVids"></a></p>
+    <h3 class="sub" data-t="recT"></h3>
+    <div class="recent" id="recent"></div>
+    <p class="more"><a class="btn ghost" href="#gallery" data-t="toGal"></a></p>
   </section>
 
   <section class="view" id="v-gallery" aria-labelledby="h-gallery">
     <div class="sec-h"><h2 id="h-gallery" data-t="navG"></h2><p class="note" data-t="galNote"></p></div>
+    <div class="chips" id="chips" role="group"></div>
     <div id="gal"></div>
+  </section>
+
+  <section class="view" id="v-videos" aria-labelledby="h-videos">
+    <div class="sec-h"><h2 id="h-videos" data-t="navV"></h2><p class="note" data-t="hlNote"></p></div>
+    <div class="vids" id="allVids"></div>
   </section>
 
   <section class="view" id="v-services" aria-labelledby="h-services">
@@ -214,6 +242,7 @@ footer a{color:#F3ECDD}
   </div>
 </footer>
 
+<script src="../media.js"></script>
 <script src="../signup.js"></script>
 <script src="../contact.js"></script>
 <script src="../pay.js"></script>
@@ -221,7 +250,7 @@ footer a{color:#F3ECDD}
 {
 const LANDING='../';
 const T={
-he:{dir:'rtl',navC:'צור קשר',igMsg:'או שלחו הודעה באינסטגרם',ask:'לשאלה או הצעת מחיר',navH:'הייליטס',navS:'שירותים ומחירים',navN:'חדש ברשתות',lead:'הופכים רגעים, רעיונות ואנשים למציאות.',intro:'צילום שנועד לחשוף את הסיפור שמאחורי כל אדם, והפקות שפותרות את כל מה שמסביב: מהרעיון והמיקום ועד התמונה האחרונה.',book:'לתיאום סשן בהודעה',toServices:'לשירותים ולמחירים',cap:'מתוך הסטודיו של Resolveil',heroAlt:"צילום סטודיו: דוגמנית בז'קט אדום מנצנץ על כיסא, עם תאורה ורפלקטור",hlNote:'סרטונים שעזרנו ליצור.',navG:'גלריה',galNote:'פורטרטים, אדיטוריאל, הפקות קונספט, משפחה, אירועים וקליפים.',toGal:'לגלריה המלאה ←',cats:[['פורטרטים','כל אדם והסיפור שלו.'],['אדיטוריאל','שערים, דמויות ועולמות שלמים בפריים אחד.'],['הפקות קונספט','סטים, סטיילינג וסיפור בתמונה אחת.'],['משפחה','סשנים אינטימיים, בבית ועם האנשים שלכם.'],['אירועים','פסטיבלים, הופעות ומפגשים: הרגעים האמיתיים של היום.'],['מוזיקה ווידאו','מאחורי הקלעים ומתוך הקליפים.']],portfolio:'תיק עבודות',payNote:'קישורי התשלום יתווספו בקרוב. בינתיים שלחו הודעה ונחזור אליכם.',igBtn:'לפרופיל באינסטגרם',landing:'דף ההייליטס',more:'עוד מאיתנו:',watch:'צפו ביוטיוב',play:'הפעלת הסרטון',paySoon:'תשלום בקרוב',pay:'לתשלום אונליין',payDep:'לתשלום מקדמה',details:'לפרטים בהודעה',soon:'בקרוב',addT:'תוספות בתשלום נוסף',addD:'ייעוץ והתאמת סטיילינג · איפור · עיצוב שיער · בגדים ורכישת פריטים. אינם כלולים במחיר. שלחו לנו הודעה לפרטים.',zoom:'הגדלת תמונה',baB:'לפני',baA:'אחרי',baDrag:'גררו כדי להשוות',baAlt:'לפני ואחרי: התמונה המקורית והתמונה אחרי השיפור',baOrig:'מקור',photoAlt:'צילום מתיק העבודות של Resolveil',exAlt:'דוגמה מהעבודות שלנו',close:'סגירה',dep:'שריון בתשלום של שעה אחת (75 ₪). אם לא נגיע להסכמה, נחזיר לכם את הכסף; אם נבצע את העבודה, הסכום יקוזז מהמחיר הסופי. 10% ההנחה של המועדון חלים על התשלום הסופי.',club:'הצטרפו לרשימה וקבלו 10% הנחה על ההזמנה הראשונה ←',
+he:{navV:'סרטונים',allVids:'לכל הסרטונים ←',recT:'צילומים אחרונים',allC:'הכל',dir:'rtl',navC:'צור קשר',igMsg:'או שלחו הודעה באינסטגרם',ask:'לשאלה או הצעת מחיר',navH:'הייליטס',navS:'שירותים ומחירים',navN:'חדש ברשתות',lead:'הופכים רגעים, רעיונות ואנשים למציאות.',intro:'צילום שנועד לחשוף את הסיפור שמאחורי כל אדם, והפקות שפותרות את כל מה שמסביב: מהרעיון והמיקום ועד התמונה האחרונה.',book:'לתיאום סשן בהודעה',toServices:'לשירותים ולמחירים',cap:'מתוך הסטודיו של Resolveil',heroAlt:"צילום סטודיו: דוגמנית בז'קט אדום מנצנץ על כיסא, עם תאורה ורפלקטור",hlNote:'סרטונים שעזרנו ליצור.',navG:'גלריה',galNote:'פורטרטים, אדיטוריאל, הפקות קונספט, משפחה, אירועים וקליפים.',toGal:'לגלריה המלאה ←',cats:[['פורטרטים','כל אדם והסיפור שלו.'],['אדיטוריאל','שערים, דמויות ועולמות שלמים בפריים אחד.'],['הפקות קונספט','סטים, סטיילינג וסיפור בתמונה אחת.'],['משפחה','סשנים אינטימיים, בבית ועם האנשים שלכם.'],['אירועים','פסטיבלים, הופעות ומפגשים: הרגעים האמיתיים של היום.'],['מוזיקה ווידאו','מאחורי הקלעים ומתוך הקליפים.']],portfolio:'תיק עבודות',payNote:'קישורי התשלום יתווספו בקרוב. בינתיים שלחו הודעה ונחזור אליכם.',igBtn:'לפרופיל באינסטגרם',landing:'דף ההייליטס',more:'עוד מאיתנו:',watch:'צפו ביוטיוב',play:'הפעלת הסרטון',paySoon:'תשלום בקרוב',pay:'לתשלום אונליין',payDep:'לתשלום מקדמה',details:'לפרטים בהודעה',soon:'בקרוב',addT:'תוספות בתשלום נוסף',addD:'ייעוץ והתאמת סטיילינג · איפור · עיצוב שיער · בגדים ורכישת פריטים. אינם כלולים במחיר. שלחו לנו הודעה לפרטים.',zoom:'הגדלת תמונה',baB:'לפני',baA:'אחרי',baDrag:'גררו כדי להשוות',baAlt:'לפני ואחרי: התמונה המקורית והתמונה אחרי השיפור',baOrig:'מקור',photoAlt:'צילום מתיק העבודות של Resolveil',exAlt:'דוגמה מהעבודות שלנו',close:'סגירה',dep:'שריון בתשלום של שעה אחת (75 ₪). אם לא נגיע להסכמה, נחזיר לכם את הכסף; אם נבצע את העבודה, הסכום יקוזז מהמחיר הסופי. 10% ההנחה של המועדון חלים על התשלום הסופי.',club:'הצטרפו לרשימה וקבלו 10% הנחה על ההזמנה הראשונה ←',
  services:[
   {t:'סשן צילום',d:'סשן אישי עם הכוונה מלאה. לא בטוחים מה בדיוק אתם רוצים? מגיעים, מנסים ומוצאים את זה יחד.',i:['שעה של צילום מקצועי','הכוונה במהלך הצילומים','בחירת התמונות שאהבתם'],x:'עריכה לפי בחירה: החל מ־30 ₪ לתמונה',p:'75 ₪',pn:'לשעה, ללא הפקה מוקדמת'},
   {t:'ניתוח תדמית אישית',d:'רוצים להתחיל לבנות נוכחות ברשת? עוזרים לכם להציג את עצמכם בצורה מחמיאה, מקצועית ועקבית.',i:['ניתוח המראה והנוכחות האישית','ניתוח פרופיל ופלטפורמות חברתיות','התאמת צבעים וסגנון אישי','המלצות לצילום וליצירת תוכן','הכוונה לגבי לבוש וסטייל','בניית כיוון ויזואלי אישי'],p:'600 ₪',pn:'תוכנית אישית לשנה',x:'או 3 תשלומים של 200 ₪ בלי ריבית',ex:['p35','p36','p37']},
@@ -229,9 +258,8 @@ he:{dir:'rtl',navC:'צור קשר',igMsg:'או שלחו הודעה באינסט�
   {t:'הפקת צילום מלאה',d:'צריכים יותר מסתם סטודיו? יש לכם רעיון לסרטון? עוזרים להפוך אותו לצילום אמיתי.',i:['צילום','תאורה','גרין סקרין','הכוונה במהלך הצילום','הפקת רילס ותוכן'],p:'',pn:'המחיר נקבע לפי ההפקה והצרכים',dep:1},
   {t:'הכנת רילס ועריכת וידאו',d:'יש לכם הרבה חומר גלם ולא יודעים מאיפה להתחיל? אנחנו מכינים את החומר, אתם ממשיכים את היצירה.',i:['חיתוך קטעים והסרת חלקים מיותרים','סידור וארגון חומרי הגלם','בחירת קטעים מתאימים','הכנת הסרטונים להמשך עריכה','עריכה'],p:'75 ₪',pn:'לשעה',dep:1},
   {t:'שיפור תמונות עם AI',d:'מליטוש טבעי ועד איור או פנטזיה: אתם בוחרים את הסגנון.',i:['תאורה, חדות וריטוש עור','הגדלת רזולוציה','סגנונות יצירתיים: איור, פופ ארט, פנטזיה'],p:'החל מ־30 ₪',pn:'לתמונה',ba:'ia',bav:['איור','פופ ארט','פנטזיה'],x:'חבילה: 5 תמונות ב־120 ₪'},
-  {t:'הפקת אירועים ולוגיסטיקה',d:'פתרונות לוגיסטיים להפקות ואירועים מורכבים, מקצה לקצה.',i:['תכנון','ספקים ומיקום','ניהול ביום האירוע'],p:'',pn:'פרטים בקרוב',soon:1,ex:['p26','p28','p27']}],
- vids:[['קאבר · Infinity','קאבר לשיר של טיילור סוויפט: צילמנו את כל הלהקה והפקנו את הגרסה האקוסטית.'],['אירוע · הנצפה ביותר','צילמנו את הכנס: הקוספליי, הקהל והאנרגיה של הרחבה.'],['שיר מקורי','הפקה מלאה: אחראים על הארט דיירקשן ועיצוב הסט.'],['שיר מקורי','בחסותנו: לקחנו חלק בצילום ובהפקה, ליווינו את העריכה וביצענו את תיקון הצבע.']]},
-en:{dir:'ltr',navC:'Contact',igMsg:'Or message us on Instagram',ask:'Ask or get a quote',navH:'Highlights',navS:'Services & prices',navN:'New on social',lead:'We turn moments, ideas and people into reality.',intro:'Photography that reveals the story behind every person, and productions that take care of everything around it: from the idea and the location to the final image.',book:'Book a session by message',toServices:'Services & prices',cap:'From the Resolveil studio',heroAlt:'Studio photo: model in a red sequined jacket on a stool, with lights and a reflector',hlNote:'Videos we helped create.',navG:'Gallery',galNote:'Portraits, editorial, concept shoots, family, events and music videos.',toGal:'See the full gallery →',cats:[['Portraits','Every person and their story.'],['Editorial','Covers, characters and whole worlds in a single frame.'],['Concept shoots','Sets, styling and a story in a single frame.'],['Family','Intimate sessions, at home and with your people.'],['Events','Festivals, live shows and gatherings: the real moments of the day.'],['Music & video','Behind the scenes and stills from the videos.']],portfolio:'Portfolio',payNote:'Payment links coming soon. Meanwhile, send us a message and we will get back to you.',igBtn:'See our Instagram',landing:'Highlights page',more:'More from us:',watch:'Watch on YouTube',play:'Play video',paySoon:'Payment coming soon',pay:'Pay online',payDep:'Pay the deposit',details:'Details by message',soon:'Coming soon',addT:'Extras at an additional cost',addD:'Styling consultation · Makeup · Hair styling · Clothing and item shopping. Not included in the price. Send us a message for details.',zoom:'Enlarge photo',baB:'Before',baA:'After',baDrag:'Drag to compare',baAlt:'Before and after: the original photo and the enhanced photo',baOrig:'Original',photoAlt:'Photo from the Resolveil portfolio',exAlt:'Example of our work',close:'Close',dep:'Book with 1 hour (₪75). If we do not reach an agreement, we refund it; if we do the work, it comes off the total. The 10% club discount applies to the final payment.',club:'Join the list and get 10% off your first booking →',
+  {t:'הפקת אירועים ולוגיסטיקה',d:'פתרונות לוגיסטיים להפקות ואירועים מורכבים, מקצה לקצה.',i:['תכנון','ספקים ומיקום','ניהול ביום האירוע'],p:'',pn:'פרטים בקרוב',soon:1,ex:['p26','p28','p27']}]},
+en:{navV:'Videos',allVids:'See all videos →',recT:'Latest photos',allC:'All',dir:'ltr',navC:'Contact',igMsg:'Or message us on Instagram',ask:'Ask or get a quote',navH:'Highlights',navS:'Services & prices',navN:'New on social',lead:'We turn moments, ideas and people into reality.',intro:'Photography that reveals the story behind every person, and productions that take care of everything around it: from the idea and the location to the final image.',book:'Book a session by message',toServices:'Services & prices',cap:'From the Resolveil studio',heroAlt:'Studio photo: model in a red sequined jacket on a stool, with lights and a reflector',hlNote:'Videos we helped create.',navG:'Gallery',galNote:'Portraits, editorial, concept shoots, family, events and music videos.',toGal:'See the full gallery →',cats:[['Portraits','Every person and their story.'],['Editorial','Covers, characters and whole worlds in a single frame.'],['Concept shoots','Sets, styling and a story in a single frame.'],['Family','Intimate sessions, at home and with your people.'],['Events','Festivals, live shows and gatherings: the real moments of the day.'],['Music & video','Behind the scenes and stills from the videos.']],portfolio:'Portfolio',payNote:'Payment links coming soon. Meanwhile, send us a message and we will get back to you.',igBtn:'See our Instagram',landing:'Highlights page',more:'More from us:',watch:'Watch on YouTube',play:'Play video',paySoon:'Payment coming soon',pay:'Pay online',payDep:'Pay the deposit',details:'Details by message',soon:'Coming soon',addT:'Extras at an additional cost',addD:'Styling consultation · Makeup · Hair styling · Clothing and item shopping. Not included in the price. Send us a message for details.',zoom:'Enlarge photo',baB:'Before',baA:'After',baDrag:'Drag to compare',baAlt:'Before and after: the original photo and the enhanced photo',baOrig:'Original',photoAlt:'Photo from the Resolveil portfolio',exAlt:'Example of our work',close:'Close',dep:'Book with 1 hour (₪75). If we do not reach an agreement, we refund it; if we do the work, it comes off the total. The 10% club discount applies to the final payment.',club:'Join the list and get 10% off your first booking →',
  services:[
   {t:'Photo session',d:'A personal session with full direction. Not sure exactly what you want? Come in, try things out and find it together.',i:['One hour of professional shooting','Direction throughout the shoot','Pick the photos you love'],x:'Editing of your picks: from ₪30 per photo',p:'₪75',pn:'per hour, no pre-production'},
   {t:'Personal image analysis',d:'Want to start building your online presence? We help you present yourself in a flattering, professional and consistent way.',i:['Analysis of your look and personal presence','Profile and social media analysis','Color and personal style matching','Recommendations for photos and content','Guidance on clothing and style','Building your personal visual direction'],p:'₪600',pn:'Personal plan for the year',x:'Or 3 monthly payments of ₪200, no interest',ex:['p35','p36','p37']},
@@ -239,9 +267,8 @@ en:{dir:'ltr',navC:'Contact',igMsg:'Or message us on Instagram',ask:'Ask or get 
   {t:'Full production',d:'Need more than just a studio? Have an idea for a video? We help turn it into a real shoot.',i:['Filming','Lighting','Green screen','Direction during the shoot','Reels and content production'],p:'',pn:'Priced to your production and needs',dep:1},
   {t:'Reel prep & video editing',d:'Lots of raw footage and no idea where to start? We prepare the material, you keep creating.',i:['Cutting clips and removing extra parts','Sorting and organizing raw footage','Picking the right clips','Preparing videos for further editing','Editing'],p:'₪75',pn:'per hour',dep:1},
   {t:'AI photo enhancement',d:'From a natural touch-up to illustration or fantasy, you choose the style.',i:['Lighting, sharpness and skin retouch','Higher resolution','Creative styles: illustration, pop art, fantasy'],p:'From ₪30',pn:'per photo',ba:'ia',bav:['Illustration','Pop art','Fantasy'],x:'Package: 5 photos for ₪120'},
-  {t:'Event production & logistics',d:'Logistics solutions for complex productions and events, end to end.',i:['Planning','Vendors and venue','Day-of management'],p:'',pn:'Details coming soon',soon:1,ex:['p26','p28','p27']}],
- vids:[['Cover · Infinity','A Taylor Swift cover. We filmed the whole band and produced the acoustic version.'],['Event · Most watched','We filmed the convention: the cosplay, the crowd and the energy of the floor.'],['Original song','Full production: we handled the art direction and set design.'],['Original song','Under our wing: we were part of the shoot and production, guided the editing and did the color correction.']]},
-es:{dir:'ltr',navC:'Contacto',igMsg:'O escríbenos por Instagram',ask:'Preguntar o cotizar',navH:'Destacados',navS:'Servicios y precios',navN:'Lo nuevo en redes',lead:'Convertimos momentos, ideas y personas en realidad.',intro:'Fotografía que revela la historia detrás de cada persona, y producciones que resuelven todo lo demás: desde la idea y la locación hasta la última foto.',book:'Agenda tu sesión por mensaje',toServices:'Servicios y precios',cap:'Desde el estudio de Resolveil',heroAlt:'Foto de estudio: modelo con saco rojo de lentejuelas en un banco, con luces y reflector',hlNote:'Videos que ayudamos a crear.',navG:'Galería',galNote:'Retratos, editorial, sesiones conceptuales, familia, eventos y videoclips.',toGal:'Ver la galería completa →',cats:[['Retratos','Cada persona y su historia.'],['Editorial','Portadas, personajes y mundos completos en una sola foto.'],['Sesiones conceptuales','Escenografía, styling y una historia en una sola foto.'],['Familiar','Sesiones íntimas, en casa y con los tuyos.'],['Eventos','Festivales, conciertos y encuentros: los momentos reales del día.'],['Música y video','Detrás de cámaras y fotos de los videoclips.']],portfolio:'Portafolio',payNote:'Los links de pago llegan pronto. Mientras, mándanos un mensaje y te respondemos.',igBtn:'Ver nuestro Instagram',landing:'Página de destacados',more:'Más de nosotros:',watch:'Ver en YouTube',play:'Reproducir video',paySoon:'Pago próximamente',pay:'Pagar en línea',payDep:'Pagar el depósito',details:'Detalles por mensaje',soon:'Próximamente',addT:'Extras con costo adicional',addD:'Asesoría y styling · Maquillaje · Peinado · Ropa y compra de artículos. No están incluidos en el precio. Mándanos un mensaje para más detalles.',zoom:'Ampliar foto',baB:'Antes',baA:'Después',baDrag:'Arrastra para comparar',baAlt:'Antes y después: la foto original y la foto mejorada',baOrig:'Original',photoAlt:'Foto del portafolio de Resolveil',exAlt:'Ejemplo de nuestro trabajo',close:'Cerrar',dep:'Apartas con 1 hora (₪75). Si no llegamos a un acuerdo, te la devolvemos; si hacemos el trabajo, se descuenta del total. El 10% del club se aplica al pago final.',club:'Únete a la lista y obtén 10% en tu primera reserva →',
+  {t:'Event production & logistics',d:'Logistics solutions for complex productions and events, end to end.',i:['Planning','Vendors and venue','Day-of management'],p:'',pn:'Details coming soon',soon:1,ex:['p26','p28','p27']}]},
+es:{navV:'Videos',allVids:'Ver todos los videos →',recT:'Fotos recientes',allC:'Todas',dir:'ltr',navC:'Contacto',igMsg:'O escríbenos por Instagram',ask:'Preguntar o cotizar',navH:'Destacados',navS:'Servicios y precios',navN:'Lo nuevo en redes',lead:'Convertimos momentos, ideas y personas en realidad.',intro:'Fotografía que revela la historia detrás de cada persona, y producciones que resuelven todo lo demás: desde la idea y la locación hasta la última foto.',book:'Agenda tu sesión por mensaje',toServices:'Servicios y precios',cap:'Desde el estudio de Resolveil',heroAlt:'Foto de estudio: modelo con saco rojo de lentejuelas en un banco, con luces y reflector',hlNote:'Videos que ayudamos a crear.',navG:'Galería',galNote:'Retratos, editorial, sesiones conceptuales, familia, eventos y videoclips.',toGal:'Ver la galería completa →',cats:[['Retratos','Cada persona y su historia.'],['Editorial','Portadas, personajes y mundos completos en una sola foto.'],['Sesiones conceptuales','Escenografía, styling y una historia en una sola foto.'],['Familiar','Sesiones íntimas, en casa y con los tuyos.'],['Eventos','Festivales, conciertos y encuentros: los momentos reales del día.'],['Música y video','Detrás de cámaras y fotos de los videoclips.']],portfolio:'Portafolio',payNote:'Los links de pago llegan pronto. Mientras, mándanos un mensaje y te respondemos.',igBtn:'Ver nuestro Instagram',landing:'Página de destacados',more:'Más de nosotros:',watch:'Ver en YouTube',play:'Reproducir video',paySoon:'Pago próximamente',pay:'Pagar en línea',payDep:'Pagar el depósito',details:'Detalles por mensaje',soon:'Próximamente',addT:'Extras con costo adicional',addD:'Asesoría y styling · Maquillaje · Peinado · Ropa y compra de artículos. No están incluidos en el precio. Mándanos un mensaje para más detalles.',zoom:'Ampliar foto',baB:'Antes',baA:'Después',baDrag:'Arrastra para comparar',baAlt:'Antes y después: la foto original y la foto mejorada',baOrig:'Original',photoAlt:'Foto del portafolio de Resolveil',exAlt:'Ejemplo de nuestro trabajo',close:'Cerrar',dep:'Apartas con 1 hora (₪75). Si no llegamos a un acuerdo, te la devolvemos; si hacemos el trabajo, se descuenta del total. El 10% del club se aplica al pago final.',club:'Únete a la lista y obtén 10% en tu primera reserva →',
  services:[
   {t:'Sesión de fotos',d:'Sesión personal con dirección completa. ¿No sabes bien qué quieres? Ven, probamos y lo encontramos juntos.',i:['Una hora de fotografía profesional','Dirección durante la sesión','Eliges las fotos que te encanten'],x:'Edición de las que elijas: desde ₪30 por foto',p:'₪75',pn:'por hora, sin preproducción'},
   {t:'Análisis de imagen personal',d:'¿Quieres empezar a construir tu presencia en redes? Te ayudamos a mostrarte de forma favorecedora, profesional y constante.',i:['Análisis de tu imagen y presencia personal','Análisis de perfil y redes sociales','Colores y estilo personal','Recomendaciones para fotos y contenido','Guía de vestuario y estilo','Dirección visual personal'],p:'₪600',pn:'Plan personal por un año',x:'O 3 pagos mensuales de ₪200 sin intereses',ex:['p35','p36','p37']},
@@ -249,9 +276,8 @@ es:{dir:'ltr',navC:'Contacto',igMsg:'O escríbenos por Instagram',ask:'Preguntar
   {t:'Producción completa',d:'¿Necesitas más que un estudio? ¿Tienes una idea para un video? Te ayudamos a convertirla en una grabación real.',i:['Grabación','Iluminación','Green screen','Dirección durante la grabación','Producción de reels y contenido'],p:'',pn:'Precio según la producción y tus necesidades',dep:1},
   {t:'Preparación de reels y edición de video',d:'¿Tienes mucho material y no sabes por dónde empezar? Nosotros preparamos el material, tú sigues creando.',i:['Corte de clips y de partes que sobran','Orden y organización del material','Selección de los mejores clips','Preparación de videos para seguir editando','Edición'],p:'₪75',pn:'por hora',dep:1},
   {t:'Mejora de fotos con IA',d:'Desde un retoque natural hasta ilustración o fantasía: tú eliges el estilo.',i:['Iluminación, nitidez y retoque de piel','Más resolución','Estilos creativos: ilustración, pop art, fantasía'],p:'Desde ₪30',pn:'por foto',ba:'ia',bav:['Ilustración','Pop art','Fantasía'],x:'Paquete: 5 fotos por ₪120'},
-  {t:'Producción de eventos y logística',d:'Soluciones logísticas para producciones y eventos complejos, de principio a fin.',i:['Planeación','Proveedores y lugar','Coordinación el día del evento'],p:'',pn:'Detalles próximamente',soon:1,ex:['p26','p28','p27']}],
- vids:[['Cover · Infinity','Cover de Taylor Swift. Grabamos a toda la banda y produjimos la versión acústica.'],['Evento · El más visto','Grabamos la convención: el cosplay, la gente y la energía del lugar.'],['Canción original','Producción completa: nos encargamos de la dirección de arte y la escenografía.'],['Canción original','Bajo nuestra ala: participamos en la grabación y la producción, asesoramos la edición e hicimos la corrección de color.']]},
-ru:{dir:'ltr',navC:'Контакты',igMsg:'Или напишите нам в Instagram',ask:'Спросить или рассчитать',navH:'Избранное',navS:'Услуги и цены',navN:'Новое в соцсетях',lead:'Превращаем моменты, идеи и людей в реальность.',intro:'Фотография, которая раскрывает историю каждого человека, и продакшн, который берёт на себя всё остальное: от идеи и локации до финального кадра.',book:'Записаться на съёмку в сообщениях',toServices:'Услуги и цены',cap:'Из студии Resolveil',heroAlt:'Студийное фото: модель в красном пиджаке с пайетками на табурете, со светом и отражателем',hlNote:'Видео, которые мы помогли создать.',navG:'Галерея',galNote:'Портреты, эдиториал, концептуальные съёмки, семья, мероприятия и клипы.',toGal:'Смотреть всю галерею →',cats:[['Портреты','Каждый человек и его история.'],['Эдиториал','Обложки, персонажи и целые миры в одном кадре.'],['Концептуальные съёмки','Декорации, стайлинг и история в одном кадре.'],['Семья','Камерные съёмки дома и с вашими близкими.'],['Мероприятия','Фестивали, концерты и встречи: настоящие моменты дня.'],['Музыка и видео','Закулисье и кадры из клипов.']],portfolio:'Портфолио',payNote:'Ссылки на оплату скоро появятся. А пока напишите нам, и мы ответим.',igBtn:'Наш Instagram',landing:'Страница избранного',more:'Ещё от нас:',watch:'Смотреть на YouTube',play:'Воспроизвести видео',paySoon:'Оплата скоро',pay:'Оплатить онлайн',payDep:'Внести предоплату',details:'Подробнее в сообщениях',soon:'Скоро',addT:'Дополнительно, за отдельную плату',addD:'Консультация и стайлинг · Макияж · Укладка · Одежда и покупка вещей. Не входят в стоимость. Напишите нам, чтобы узнать подробности.',zoom:'Увеличить фото',baB:'До',baA:'После',baDrag:'Перетащите, чтобы сравнить',baAlt:'До и после: исходное фото и улучшенное фото',baOrig:'Оригинал',photoAlt:'Фото из портфолио Resolveil',exAlt:'Пример нашей работы',close:'Закрыть',dep:'Бронь: оплата 1 часа (75 ₪). Если мы не договоримся, вернём деньги; если сделаем работу, сумма вычитается из итоговой. Клубная скидка 10% применяется к итоговому платежу.',club:'Присоединяйтесь к списку и получите скидку 10% на первый заказ →',
+  {t:'Producción de eventos y logística',d:'Soluciones logísticas para producciones y eventos complejos, de principio a fin.',i:['Planeación','Proveedores y lugar','Coordinación el día del evento'],p:'',pn:'Detalles próximamente',soon:1,ex:['p26','p28','p27']}]},
+ru:{navV:'Видео',allVids:'Все видео →',recT:'Свежие фото',allC:'Все',dir:'ltr',navC:'Контакты',igMsg:'Или напишите нам в Instagram',ask:'Спросить или рассчитать',navH:'Избранное',navS:'Услуги и цены',navN:'Новое в соцсетях',lead:'Превращаем моменты, идеи и людей в реальность.',intro:'Фотография, которая раскрывает историю каждого человека, и продакшн, который берёт на себя всё остальное: от идеи и локации до финального кадра.',book:'Записаться на съёмку в сообщениях',toServices:'Услуги и цены',cap:'Из студии Resolveil',heroAlt:'Студийное фото: модель в красном пиджаке с пайетками на табурете, со светом и отражателем',hlNote:'Видео, которые мы помогли создать.',navG:'Галерея',galNote:'Портреты, эдиториал, концептуальные съёмки, семья, мероприятия и клипы.',toGal:'Смотреть всю галерею →',cats:[['Портреты','Каждый человек и его история.'],['Эдиториал','Обложки, персонажи и целые миры в одном кадре.'],['Концептуальные съёмки','Декорации, стайлинг и история в одном кадре.'],['Семья','Камерные съёмки дома и с вашими близкими.'],['Мероприятия','Фестивали, концерты и встречи: настоящие моменты дня.'],['Музыка и видео','Закулисье и кадры из клипов.']],portfolio:'Портфолио',payNote:'Ссылки на оплату скоро появятся. А пока напишите нам, и мы ответим.',igBtn:'Наш Instagram',landing:'Страница избранного',more:'Ещё от нас:',watch:'Смотреть на YouTube',play:'Воспроизвести видео',paySoon:'Оплата скоро',pay:'Оплатить онлайн',payDep:'Внести предоплату',details:'Подробнее в сообщениях',soon:'Скоро',addT:'Дополнительно, за отдельную плату',addD:'Консультация и стайлинг · Макияж · Укладка · Одежда и покупка вещей. Не входят в стоимость. Напишите нам, чтобы узнать подробности.',zoom:'Увеличить фото',baB:'До',baA:'После',baDrag:'Перетащите, чтобы сравнить',baAlt:'До и после: исходное фото и улучшенное фото',baOrig:'Оригинал',photoAlt:'Фото из портфолио Resolveil',exAlt:'Пример нашей работы',close:'Закрыть',dep:'Бронь: оплата 1 часа (75 ₪). Если мы не договоримся, вернём деньги; если сделаем работу, сумма вычитается из итоговой. Клубная скидка 10% применяется к итоговому платежу.',club:'Присоединяйтесь к списку и получите скидку 10% на первый заказ →',
  services:[
   {t:'Фотосессия',d:'Персональная съёмка с полной режиссурой. Не знаете точно, чего хотите? Приходите, попробуем разное и найдём вместе.',i:['Час профессиональной съёмки','Режиссура на протяжении всей съёмки','Вы выбираете понравившиеся фото'],x:'Обработка выбранных фото: от 30 ₪ за фото',p:'75 ₪',pn:'в час, без препродакшна'},
   {t:'Персональный анализ имиджа',d:'Хотите начать строить своё присутствие в сети? Мы поможем вам выглядеть выигрышно, профессионально и последовательно.',i:['Анализ вашего образа и личного присутствия','Анализ профиля и соцсетей','Подбор цветов и личного стиля','Рекомендации по фото и контенту','Советы по одежде и стилю','Создание вашего личного визуального направления'],p:'600 ₪',pn:'Персональный план на год',x:'Или 3 ежемесячных платежа по 200 ₪ без процентов',ex:['p35','p36','p37']},
@@ -259,33 +285,21 @@ ru:{dir:'ltr',navC:'Контакты',igMsg:'Или напишите нам в I
   {t:'Полный продакшн',d:'Нужно больше, чем просто студия? Есть идея для видео? Мы поможем превратить её в настоящую съёмку.',i:['Съёмка','Свет','Хромакей','Режиссура на съёмке','Производство рилсов и контента'],p:'',pn:'Цена зависит от продакшна и ваших задач',dep:1},
   {t:'Подготовка рилсов и монтаж видео',d:'Много отснятого материала и непонятно, с чего начать? Мы подготовим материал, а вы продолжайте творить.',i:['Нарезка клипов и удаление лишнего','Сортировка и организация исходников','Отбор подходящих фрагментов','Подготовка видео к дальнейшему монтажу','Монтаж'],p:'75 ₪',pn:'в час',dep:1},
   {t:'Улучшение фото с ИИ',d:'От естественной ретуши до иллюстрации или фэнтези: стиль выбираете вы.',i:['Свет, резкость и ретушь кожи','Более высокое разрешение','Творческие стили: иллюстрация, поп-арт, фэнтези'],p:'От 30 ₪',pn:'за фото',ba:'ia',bav:['Иллюстрация','Поп-арт','Фэнтези'],x:'Пакет: 5 фото за 120 ₪'},
-  {t:'Организация мероприятий и логистика',d:'Логистические решения для сложных продакшнов и мероприятий, от начала до конца.',i:['Планирование','Подрядчики и площадка','Координация в день мероприятия'],p:'',pn:'Подробности скоро',soon:1,ex:['p26','p28','p27']}],
- vids:[['Кавер · Infinity','Кавер на песню Тейлор Свифт. Мы сняли всю группу и спродюсировали акустическую версию.'],['Событие · Самое просматриваемое','Мы сняли конвент: косплей, публику и энергию площадки.'],['Оригинальная песня','Полный продакшн: мы отвечали за арт-дирекшн и оформление съёмочной площадки.'],['Оригинальная песня','Под нашим крылом: мы участвовали в съёмке и продакшне, курировали монтаж и сделали цветокоррекцию.']]}
+  {t:'Организация мероприятий и логистика',d:'Логистические решения для сложных продакшнов и мероприятий, от начала до конца.',i:['Планирование','Подрядчики и площадка','Координация в день мероприятия'],p:'',pn:'Подробности скоро',soon:1,ex:['p26','p28','p27']}]}
 };
-const VID=[
- {u:'https://www.youtube.com/watch?v=vP5qU6da80o',img:'v1',t:'Blank Space'},
- {u:'https://youtu.be/B798dEaEuqs',img:'v4',t:'La Mole Comic-Con 2012'},
- {u:'https://www.youtube.com/watch?v=eQFS3XJ5DFQ',img:'v3',t:'Co Catan'},
- {u:'https://www.youtube.com/watch?v=UZnua8dMTwg',img:'v2',t:'Sea the Light'}];
+const {VID,GAL}=RVMedia;
 // ANTES Y DESPUÉS de los servicios: [antes, después] en img/ba/. En el servicio se pone ba:'nombre'.
 // Uno: {b:'antes',a:['despues']}. Varios: a:['v1','v2',...] y en el servicio bav:['Nombre 1','Nombre 2',...] (botones para elegir).
 const MOTION=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const BA={ia:{b:'ia-0',a:['ia-1','ia-2','ia-3'],tall:1},gs:{b:'gs-antes',a:['gs-despues']}};
+// wide:1 = la tarjeta ocupa todo el ancho (para fotos panorámicas).
+const BA={ia:{b:'ia-0',a:['ia-1','ia-2','ia-3'],tall:1},gs:{b:'gs2-antes',a:['gs2-despues'],wide:1}};
 const baHTML=(k,t,s)=>{const d=BA[k];
-  if(d.a.length===1){const x=MOTION?100:50;return `<div class="ba sl" role="slider" tabindex="0" aria-label="${t.baAlt}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x}" style="--x:${x}%"><img src="img/ba/${d.b}.jpg" alt="" loading="lazy"><img class="af" src="img/ba/${d.a[0]}.jpg" alt="" loading="lazy"><span class="lbl b">${t.baB}</span><span class="lbl d">${t.baA}</span><span class="bar" aria-hidden="true"><i></i></span><span class="hint">${t.baDrag}</span></div>`;}
+  if(d.a.length===1){const x=MOTION?100:50;return `<div class="ba sl${d.wide?' wide':''}" role="slider" tabindex="0" aria-label="${t.baAlt}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x}" style="--x:${x}%"><img src="img/ba/${d.b}.jpg" alt="" loading="lazy"><img class="af" src="img/ba/${d.a[0]}.jpg" alt="" loading="lazy"><span class="lbl b">${t.baB}</span><span class="lbl d">${t.baA}</span><span class="bar" aria-hidden="true"><i></i></span><span class="hint">${t.baDrag}</span></div>`;}
   const n=[t.baOrig,...s.bav];
   return `<div class="ba multi${d.tall?' tall':''}" role="group" aria-label="${t.baAlt}"><img src="img/ba/${d.b}.jpg" alt="${n[0]}" loading="lazy">${d.a.map((f,i)=>`<img class="af" src="img/ba/${f}.jpg" alt="${n[i+1]}" loading="lazy">`).join('')}<div class="bav">${n.map((x,i)=>`<button type="button" data-v="${i}" aria-pressed="${!i}">${x}</button>`).join('')}</div></div>`;};
 // EJEMPLOS en las tarjetas de servicios: en el servicio se pone ex:['p26','p28',...] (fotos de img/).
 const exHTML=(e,t)=>`<div class="ex">${e.map((f,i)=>`<button type="button" data-i="${f}" aria-label="${t.zoom}: ${t.exAlt} ${i+1}"><img src="img/${f}.jpg" alt="${t.exAlt} ${i+1}" loading="lazy"></button>`).join('')}</div>`;
 const IG=['DdNlZlHsEzi','Dbq3aFEMeG2','DaxCicEsZcp'];
-// GALERÍA: para agregar una foto, ponla en img/ y escribe su nombre (sin .jpg) en la lista que corresponde.
-const GAL=[
- {c:'r',f:['p14','p10','p07','p11','p02','p05','p09','p01','p13']},  // Retratos
- {c:'a',f:['p04','p39','p20','p40','p22','p38','p21','p41','p23','p42']}, // Editorial (portadas, Joker, catrinas)
- {c:'e',f:['p19','p16','p18','p03','p17','p08','p12']},             // Sesiones conceptuales
- {c:'f',f:['p25','p24']},                                           // Familiar (sesiones íntimas)
- {c:'v',f:['p26','p27','p28','p29','p30','p31','p32','p33','p34']}, // Eventos (festival en el desierto)
- {c:'m',f:['p06','p15']}];                                          // Música y video
 // PAGO EN LÍNEA: qué cobra cada tarjeta de servicios, en el mismo orden de la lista. '' = sin pago en línea.
 // El precio real está en google-sheets/Code.gs (ITEMS).
 const PAY=['session','analysis','greenscreen','production','reels','ai',''];
@@ -299,24 +313,26 @@ function pick(){
   const n=(navigator.language||'he').slice(0,2);return T[n]?n:(n==='iw'?'he':'he');
 }
 let L=pick();
-const box=$('vids');
+let cat=-1;   // galería: -1 = todas, si no el número de la categoría
+const box=$('vids'),VBOX=[[box,4],[$('allVids'),VID.length]];
 const yid=u=>(u.match(/(?:v=|youtu\.be\/)([\w-]{11})/)||[])[1];
 function buildVids(){
-  box.innerHTML=VID.map((v,i)=>`<div class="vid"><button type="button" class="th" data-i="${i}"><img src="img/${v.img}.jpg" alt="" loading="lazy"><span class="pl" aria-hidden="true"></span></button><div class="tx"><span class="k"></span><h3 dir="ltr" style="text-align:start">${v.t}</h3><p></p><a class="go" href="${v.u}" target="_blank" rel="noopener"></a></div></div>`).join('');
+  VBOX.forEach(([b,n])=>{b.innerHTML=VID.slice(0,n).map((v,i)=>`<div class="vid" data-i="${i}"><button type="button" class="th" data-i="${i}"><img src="img/${v.img}.jpg" alt="" loading="lazy"><span class="pl" aria-hidden="true"></span></button><div class="tx"><span class="k"></span><h3 dir="ltr" style="text-align:start">${v.t}</h3><p></p><a class="go" href="${v.u}" target="_blank" rel="noopener"></a></div></div>`).join('');});
 }
 function vidText(){
   const t=T[L];
-  [...box.children].forEach((c,i)=>{
-    c.querySelector('.k').textContent=t.vids[i][0];c.querySelector('.tx p').textContent=t.vids[i][1];c.querySelector('.go').textContent=t.watch;
-    const b=c.querySelector('button.th');if(b)b.setAttribute('aria-label',t.play+': '+VID[i].t);
+  document.querySelectorAll('.vid').forEach(c=>{const i=+c.dataset.i,v=VID[i];
+    c.querySelector('.k').textContent=v.k[L];c.querySelector('.tx p').textContent=v.d[L];c.querySelector('.go').textContent=t.watch;
+    const b=c.querySelector('button.th');if(b)b.setAttribute('aria-label',t.play+': '+v.t);
   });
 }
-box.addEventListener('click',e=>{
+const playVid=e=>{
   const b=e.target.closest('button.th');if(!b)return;
   const v=VID[b.dataset.i],d=document.createElement('div');d.className='th';
   d.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yid(v.u)}?autoplay=1&rel=0&playsinline=1" title="${v.t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   b.closest('.vid').classList.add('on');b.replaceWith(d);
-});
+};
+VBOX.forEach(([b])=>b.addEventListener('click',playVid));
 buildVids();
 RVSignup.mount($('signup'),'services');
 RVContact.mount($('contact'),'contact');
@@ -330,9 +346,12 @@ function render(){
   $('heroImg').alt=t.heroAlt;$('lbx').setAttribute('aria-label',t.close);$('lb').setAttribute('aria-label',t.zoom);
   $('toLanding').href=LANDING+(LANDING.startsWith('http')?'':'?lang='+L);
   $('toClub').href=RVLinks.href('club',L);$('toClub').textContent=RVLinks.text(L,'club');
-  $('services').innerHTML=t.services.map((s,k)=>`<article class="card">${s.ba?baHTML(s.ba,t,s):''}${s.ex?exHTML(s.ex,t):''}${s.soon?`<span class="tag">${t.soon}</span>`:''}<h3>${s.t}</h3><p>${s.d}</p><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul>${s.x?`<span class="tag">${s.x}</span>`:''}${s.dep?`<p class="dep">${t.dep}</p>`:''}<div class="price">${s.p?`<b>${s.p}</b>`:''}<span>${s.pn}</span></div><div class="btns">${s.soon?'':PAY[k]?`<button type="button" class="btn main" data-pay="${k}">${s.dep?t.payDep:t.pay}</button>`:`<span class="btn main" role="link" aria-disabled="true">${t.paySoon}</span>`}<a class="btn ghost" href="#contact" data-ask="${ASK[k]}">${t.ask}</a></div></article>`).join('')+`<aside class="card empty"><h3>${t.addT}</h3><p>${t.addD}</p></aside>`;
+  $('services').innerHTML=t.services.map((s,k)=>`<article class="card${s.ba&&BA[s.ba].wide?' wide':''}">${s.ba?baHTML(s.ba,t,s):''}${s.ex?exHTML(s.ex,t):''}${s.soon?`<span class="tag">${t.soon}</span>`:''}<h3>${s.t}</h3><p>${s.d}</p><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul>${s.x?`<span class="tag">${s.x}</span>`:''}${s.dep?`<p class="dep">${t.dep}</p>`:''}<div class="price">${s.p?`<b>${s.p}</b>`:''}<span>${s.pn}</span></div><div class="btns">${s.soon?'':PAY[k]?`<button type="button" class="btn main" data-pay="${k}">${s.dep?t.payDep:t.pay}</button>`:`<span class="btn main" role="link" aria-disabled="true">${t.paySoon}</span>`}<a class="btn ghost" href="#contact" data-ask="${ASK[k]}">${t.ask}</a></div></article>`).join('')+`<aside class="card empty"><h3>${t.addT}</h3><p>${t.addD}</p></aside>`;
   vidText();watchBA();
-  $('gal').innerHTML=GAL.map((g,k)=>`<section class="gcat ${g.c}"><h3>${t.cats[k][0]}</h3><p class="note">${t.cats[k][1]}</p><div class="gal">${g.f.map((f,i)=>`<button type="button" data-i="${f}" aria-label="${t.zoom}: ${t.cats[k][0]} ${i+1}"><img src="img/${f}.jpg" alt="${t.photoAlt}: ${t.cats[k][0]} ${i+1}" loading="lazy"></button>`).join('')}</div></section>`).join('');
+  $('chips').setAttribute('aria-label',t.navG);
+  $('chips').innerHTML=[t.allC,...t.cats.map(c=>c[0])].map((x,i)=>`<button type="button" data-c="${i-1}" aria-pressed="${i-1===cat}">${x}</button>`).join('');
+  $('gal').innerHTML=GAL.map((g,k)=>`<section class="gcat ${g.c}"${cat>=0&&cat!==k?' hidden':''}><h3>${t.cats[k][0]}</h3><p class="note">${t.cats[k][1]}</p><div class="gal">${g.f.map((f,i)=>`<button type="button" data-i="${f}" aria-label="${t.zoom}: ${t.cats[k][0]} ${i+1}"><img src="img/${f}.jpg" alt="${t.photoAlt}: ${t.cats[k][0]} ${i+1}" loading="lazy"></button>`).join('')}</div></section>`).join('');
+  $('recent').innerHTML=RVMedia.recent(4).map((r,i)=>`<button type="button" data-i="${r.f}" aria-label="${t.zoom}: ${t.cats[r.k][0]}"><img src="img/${r.f}.jpg" alt="${t.photoAlt}: ${t.cats[r.k][0]}" loading="lazy"></button>`).join('');
 }
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.l;try{localStorage.setItem('rv-lang',L)}catch(e){}render();});
 $('services').addEventListener('click',e=>{const ak=e.target.closest('[data-ask]');if(ak){RVContact.preset(ak.dataset.ask);return;}const pb=e.target.closest('[data-pay]');if(pb){const k=+pb.dataset.pay;RVPay.open(PAY[k],()=>T[L].services[k].t,pb);return;}const x=e.target.closest('.ex button');if(x){lbi.src='img/'+x.dataset.i+'.jpg';lb.classList.add('on');$('lbx').focus();return;}const v=e.target.closest('.bav button');if(v){const w=v.closest('.ba'),k=+v.dataset.v;w.querySelectorAll('.af').forEach((im,i)=>im.classList.toggle('on',i===k-1));w.querySelectorAll('.bav button').forEach(x=>x.setAttribute('aria-pressed',x===v));return;}});
@@ -344,16 +363,21 @@ $('services').addEventListener('pointerdown',e=>{const s=e.target.closest('.ba.s
 $('services').addEventListener('pointermove',baMove);
 ['pointerup','pointercancel'].forEach(t=>$('services').addEventListener(t,()=>{drag=null}));
 $('services').addEventListener('keydown',e=>{const s=e.target.closest('.ba.sl');if(!s)return;const k={ArrowLeft:-5,ArrowRight:5,Home:-100,End:100}[e.key];if(k==null)return;e.preventDefault();s.classList.add('used');setX(s,+s.getAttribute('aria-valuenow')+k);});
-// Al aparecer en pantalla, la línea se desliza sola hasta la mitad para mostrar que se puede mover.
-const baIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const s=e.target;baIO.unobserve(s);setTimeout(()=>{if(s.classList.contains('used'))return;s.classList.add('glide');setX(s,50);setTimeout(()=>s.classList.remove('glide'),1400);},500);}),{threshold:.5}):null;
+// Al aparecer en pantalla, la línea recorre la foto y regresa a la mitad para mostrar que se puede mover.
+const baIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const s=e.target;baIO.unobserve(s);const go=(x,ms)=>new Promise(r=>setTimeout(()=>{if(!s.classList.contains('used')){s.classList.add('glide');setX(s,x);}r();},ms));go(8,500).then(()=>go(50,1500)).then(()=>setTimeout(()=>s.classList.remove('glide'),1400));}),{threshold:.5}):null;
 const watchBA=()=>document.querySelectorAll('.ba.sl').forEach(s=>{if(baIO&&MOTION)baIO.observe(s);else setX(s,50);});
 const lb=$('lb'),lbi=$('lbi');
 const close=()=>{lb.classList.remove('on');lbi.src='';};
-$('gal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lbi.src='img/'+b.dataset.i+'.jpg';lb.classList.add('on');$('lbx').focus();});
+const zoom=e=>{const b=e.target.closest('button[data-i]');if(!b)return;lbi.src='img/'+b.dataset.i+'.jpg';lb.classList.add('on');$('lbx').focus();};
+$('gal').addEventListener('click',zoom);$('recent').addEventListener('click',zoom);
+// Secciones de la galería: los botones de arriba muestran una sola categoría o todas.
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=+b.dataset.c;
+  $('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  [...$('gal').children].forEach((g,k)=>{const on=cat<0||cat===k;g.hidden=!on;g.classList.remove('pop');if(on){void g.offsetWidth;g.classList.add('pop');g.style.animationDelay=(cat<0?Math.min(k,3)*.08:0)+'s';}});});
 $('lbx').addEventListener('click',close);
 lb.addEventListener('click',e=>{if(e.target===lb)close();});
 addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-const views=['highlights','gallery','services','new','contact'];
+const views=['highlights','gallery','videos','services','new','contact'];
 $('posts').innerHTML=IG.map(id=>`<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/${id}/" data-instgrm-version="14"><a href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener">Instagram @resolveil</a></blockquote>`).join('');
 let igLoaded=false;
 function loadIG(){
@@ -363,7 +387,7 @@ function loadIG(){
 function show(){
   const h=location.hash.slice(1);if(h==='club'&&document.querySelector('.view.on')){$('club').hidden=false;$('club').scrollIntoView();return;}const v=views.includes(h)?h:'highlights';
   views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
-  if(v!=='highlights'&&box.querySelector('iframe')){buildVids();vidText();}
+  if(document.querySelector('.vids iframe')){buildVids();vidText();}
   if(v==='new')loadIG();
   // On the contact tab the form already gives the 10% code: hide the banner and the club box there.
   $('askBan').hidden=v==='contact';$('club').hidden=v==='contact';

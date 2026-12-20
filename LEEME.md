@@ -84,3 +84,10 @@ Para cambiar un precio: cámbialo en `ITEMS` de `Code.gs` **y** en `pay.js` (ese
 
 ### Pasar a cobros reales
 En las propiedades del paso 2 cambia el Client ID y el Secret por los de **Live** y pon `PAYPAL_ENV` = `live`. No hace falta volver a implementar.
+
+## Videos y fotos (`media.js`)
+- Los videos y la galería están en **`media.js`**, una sola vez para las dos páginas.
+- **Videos:** el primero sale grande. En el inicio y en Destacados salen los primeros 4; en la pestaña **Videos** salen todos. Para agregar uno, copia una línea de `VID` y cambia el link, la portada y los textos en los 4 idiomas.
+- **Galería:** arriba hay botones para ver una sola categoría (Retratos, Editorial...) o todas.
+- **Fotos recientes** (inicio y Destacados): salen solas; son las 4 fotos con el número más alto. A cada foto nueva dale el siguiente número (`p43`, `p44`...).
+- Las animaciones están en `motion.js`.
